@@ -24,9 +24,12 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
     personRatings: existingPersonRatings,
     pickedBy: v.picked_by || null,
     tags: parseJSON(v.tags),
+    inProgress: v.date_precision === 'in_progress',
   });
 
   const isFamilyNight = draft.tags.includes('family_movie_night');
+  // Started but not finished — a marker alongside the date, not instead of it.
+  const inProgress = v.date_precision === 'in_progress';
 
   const dateLabel = v.date
     ? new Date(v.date + 'T00:00:00').toLocaleDateString('en-CA', {
@@ -34,8 +37,8 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
         month: 'short',
         day: 'numeric',
       })
-    : v.date_precision === 'in_progress'
-      ? 'In progress'
+    : inProgress
+      ? null
       : 'Date unknown';
 
   function startEdit() {
@@ -46,6 +49,7 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
       personRatings: existingPersonRatings,
       pickedBy: v.picked_by || null,
       tags: parseJSON(v.tags),
+      inProgress,
     });
     setEditing(true);
   }
@@ -75,6 +79,11 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           date: draft.date || null,
+          // Only sent when the marker was actually flipped, so editing an old
+          // viewing doesn't overwrite its "month"/"unknown" date precision.
+          ...(draft.inProgress !== inProgress && {
+            date_precision: draft.inProgress ? 'in_progress' : 'day',
+          }),
           notes: draft.notes || null,
           tags: draft.tags,
           people: draft.people.map((p) => ({
@@ -100,12 +109,26 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
           <label className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
             Date
           </label>
-          <input
-            type="date"
-            value={draft.date}
-            onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))}
-            className="mt-1 w-full bg-slate-700 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-500 text-slate-200"
-          />
+          <div className="mt-1 flex gap-2 items-center">
+            <input
+              type="date"
+              value={draft.date}
+              onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))}
+              className="flex-1 bg-slate-700 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-500 text-slate-200"
+            />
+            <button
+              type="button"
+              aria-pressed={draft.inProgress}
+              onClick={() => setDraft((d) => ({ ...d, inProgress: !d.inProgress }))}
+              className={`flex-shrink-0 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
+                draft.inProgress
+                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                  : 'bg-slate-700 text-slate-400 hover:text-slate-300'
+              }`}
+            >
+              In progress
+            </button>
+          </div>
         </div>
 
         {/* Who chose — at the top so it's immediately reachable on mobile */}
@@ -287,7 +310,14 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
   return (
     <div className="bg-slate-800 rounded-xl p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-slate-300">{dateLabel}</span>
+        <span className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+          {dateLabel}
+          {inProgress && (
+            <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
+              In progress
+            </span>
+          )}
+        </span>
         <div className="flex items-center gap-2">
           {/* Per-person ratings (preferred) or group rating (legacy) */}
           {parsedPeople.some((p) => p.rating != null) ? (

@@ -64,7 +64,11 @@ router.get('/', (req, res) => {
   const orderBy =
     sort === 'rating'
       ? ' GROUP BY v.id ORDER BY COALESCE((SELECT MAX(vp3.rating) FROM viewing_people vp3 WHERE vp3.viewing_id = v.id AND vp3.rating IS NOT NULL), v.rating) DESC NULLS LAST, v.date DESC NULLS LAST'
-      : ' GROUP BY v.id ORDER BY v.date DESC NULLS LAST, v.created_at DESC';
+      : // Plain newest-first. "In progress" is just a marker on a dated viewing,
+        // so it sorts by its date like anything else. Older in-progress rows
+        // were saved with no date at all; those fall back to the day they were
+        // logged rather than sinking to the very end with the "date unknown" pile.
+        " GROUP BY v.id ORDER BY COALESCE(v.date, CASE WHEN v.date_precision = 'in_progress' THEN date(v.created_at) END) DESC NULLS LAST, v.created_at DESC";
 
   const viewings = db
     .prepare(

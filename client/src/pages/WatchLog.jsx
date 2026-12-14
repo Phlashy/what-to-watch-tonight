@@ -26,6 +26,8 @@ function ViewingRow({ v }) {
   const people = parseJSON(v.people);
   const tags = parseJSON(v.tags);
   const watchers = people.map((p) => p.person);
+  // Started but not finished. Normally still has the date it was watched.
+  const inProgress = v.date_precision === 'in_progress';
 
   const dateLabel = v.date
     ? new Date(v.date + 'T00:00:00').toLocaleDateString('en-CA', {
@@ -33,7 +35,9 @@ function ViewingRow({ v }) {
         month: 'short',
         day: 'numeric',
       })
-    : 'Date unknown';
+    : inProgress
+      ? null
+      : 'Date unknown';
 
   return (
     <Link to={`/title/${v.title_id}`} state={fromState} className="block">
@@ -76,7 +80,14 @@ function ViewingRow({ v }) {
               </span>
             ) : null}
           </div>
-          <div className="text-xs text-slate-500 mt-0.5">{dateLabel}</div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+            {dateLabel && <span className="text-xs text-slate-500">{dateLabel}</span>}
+            {inProgress && (
+              <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                In progress
+              </span>
+            )}
+          </div>
           {watchers.length > 0 && (
             <div className="text-xs text-slate-400 mt-0.5">Watched by {watchers.join(', ')}</div>
           )}

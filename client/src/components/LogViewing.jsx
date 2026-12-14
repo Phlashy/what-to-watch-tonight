@@ -301,24 +301,20 @@ export default function LogViewing({
             <div className="flex gap-2 items-center">
               <input
                 type="date"
-                value={form.date_precision === 'in_progress' ? '' : form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value, date_precision: 'day' }))
-                }
-                disabled={form.date_precision === 'in_progress'}
-                className="flex-1 bg-slate-800 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-500 disabled:opacity-40"
+                value={form.date}
+                onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+                className="flex-1 bg-slate-800 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-500"
               />
+              {/* "In progress" = started but not finished. It's a marker beside the
+                  date, not instead of it — the viewing still has the day you watched. */}
               <button
+                type="button"
+                aria-pressed={form.date_precision === 'in_progress'}
                 onClick={() =>
-                  setForm((f) =>
-                    f.date_precision === 'in_progress'
-                      ? {
-                          ...f,
-                          date_precision: 'day',
-                          date: todayLocal(),
-                        }
-                      : { ...f, date_precision: 'in_progress', date: '' }
-                  )
+                  setForm((f) => ({
+                    ...f,
+                    date_precision: f.date_precision === 'in_progress' ? 'day' : 'in_progress',
+                  }))
                 }
                 className={`flex-shrink-0 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
                   form.date_precision === 'in_progress'

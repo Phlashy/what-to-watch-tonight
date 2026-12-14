@@ -75,6 +75,50 @@ describe('Viewings API', () => {
         });
     });
 
+    it('keeps the date on an in-progress viewing and sorts it by that date', async () => {
+      const started = await request(app).post('/api/viewings').send({
+        title_id: ids.titles.spiritedAway,
+        date: '2025-02-01',
+        date_precision: 'in_progress',
+      });
+      const res = await request(app).get('/api/viewings');
+      const row = res.body.viewings.find((v) => v.id === started.body.id);
+      assert.equal(row.date, '2025-02-01');
+      assert.equal(row.date_precision, 'in_progress');
+      // Not pinned to the top: it sits between the Mar 1 and Jan 10 viewings.
+      const dates = res.body.viewings.filter((v) => v.date).map((v) => v.date);
+      assert.deepEqual(dates, [...dates].sort().reverse());
+      assert.notEqual(res.body.viewings[0].id, started.body.id);
+    });
+
+    it('sorts an old undated in-progress viewing by when it was logged, not last', async () => {
+      const legacy = await request(app)
+        .post('/api/viewings')
+        .send({ title_id: ids.titles.spiritedAway, date: null, date_precision: 'in_progress' });
+      const res = await request(app).get('/api/viewings');
+      const at = res.body.viewings.findIndex((v) => v.id === legacy.body.id);
+      // Logged just now, so it leads the 2025-dated rows; plain "date unknown"
+      // viewings still sink to the end.
+      assert.equal(at, 0);
+      const unknown = res.body.viewings.findIndex(
+        (v) => !v.date && v.date_precision !== 'in_progress'
+      );
+      assert.ok(unknown > res.body.viewings.findIndex((v) => v.date));
+    });
+
+    it('can mark a viewing finished again without touching its date', async () => {
+      const started = await request(app).post('/api/viewings').send({
+        title_id: ids.titles.spiritedAway,
+        date: '2025-02-02',
+        date_precision: 'in_progress',
+      });
+      const res = await request(app)
+        .put(`/api/viewings/${started.body.id}`)
+        .send({ date_precision: 'day' });
+      assert.equal(res.body.date_precision, 'day');
+      assert.equal(res.body.date, '2025-02-02');
+    });
+
     it('filters by person', async () => {
       const res = await request(app).get('/api/viewings?person=Davin');
       assert.ok(res.body.viewings.length >= 1);

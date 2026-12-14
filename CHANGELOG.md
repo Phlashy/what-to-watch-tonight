@@ -12,6 +12,14 @@ followed it — see `docs/AUDIT-OUTCOME.md` for the story and the result. Tiers
 
 ### Added
 
+- **"In progress" is a marker beside the date, not a replacement for it.**
+  Logging something you started but didn't finish used to blank the date, which
+  sorted the viewing to the very end of the Watch Log — effectively invisible.
+  Now the viewing keeps the day you watched it, shows an "In progress" badge in
+  the Watch Log and on the title page, and sorts by date like anything else.
+  The edit form has the same toggle, so a viewing can be marked finished later
+  (or left unfinished for good). Older in-progress viewings saved without a
+  date sort by the day they were logged.
 - **The password screen says when the password is wrong, and guessing is
   limited.** A wrong password used to be saved silently and the prompt simply
   reappeared — indistinguishable from the app "forgetting" you. Now the screen
