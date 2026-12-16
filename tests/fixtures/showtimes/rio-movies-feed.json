@@ -1,0 +1,60 @@
+[
+ {
+  "movie": {
+   "id": 351523,
+   "name": "Fatherland",
+   "link": "https://riotheatre.ca/movie/fatherland/",
+   "release_year": 2026
+  },
+  "sessions": [
+   {
+    "date": "2026-12-15",
+    "time": "18:30",
+    "iso_date_time": "2026-12-15T18:30:00-07:00",
+    "purchase_link": "https://riotheatretickets.ca/events/45956-fatherland",
+    "sold_out": false
+   },
+   {
+    "date": "2026-12-17",
+    "time": "18:30",
+    "iso_date_time": "2026-12-17T18:30:00-07:00",
+    "purchase_link": "https://riotheatretickets.ca/events/45959-fatherland",
+    "sold_out": false
+   }
+  ]
+ },
+ {
+  "movie": {
+   "id": 351451,
+   "name": "Distance to Independence (Special Screening + Q&A with the Filmmakers)",
+   "link": "https://riotheatre.ca/movie/distance-to-independence-special-screening-qa-with-the-filmmakers/",
+   "release_year": null
+  },
+  "sessions": [
+   {
+    "date": "2026-12-14",
+    "time": "18:30",
+    "iso_date_time": "2026-12-14T18:30:00-07:00",
+    "purchase_link": "https://www.eventbrite.ca/e/distance-to-independence-vancouver-tickets-2003216645913",
+    "sold_out": false
+   }
+  ]
+ },
+ {
+  "movie": {
+   "id": 351520,
+   "name": "The History of Concrete",
+   "link": "https://riotheatre.ca/movie/the-history-of-concrete/",
+   "release_year": null
+  },
+  "sessions": [
+   {
+    "date": "2026-12-14",
+    "time": "21:30",
+    "iso_date_time": "2026-12-14T21:30:00-07:00",
+    "purchase_link": "https://riotheatretickets.ca/events/45955-the-history-of-concrete",
+    "sold_out": false
+   }
+  ]
+ }
+]

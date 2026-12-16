@@ -6,3 +6,5 @@ client/public/icons
 *.db-shm
 *.db-wal
 wtwt
+# Saved copies of other sites' pages — must stay byte-for-byte as captured.
+tests/fixtures

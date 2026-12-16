@@ -45,4 +45,12 @@
   .pb-modal-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
+  /* A sideways-scrolling strip (e.g. the In Theatres day picker) without a
+     visible scrollbar track underneath it. Still scrolls by swipe/trackpad. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }

@@ -89,6 +89,8 @@ export function FamilyProvider({ children }) {
       // Servers without an Anthropic key report chatEnabled: false; treat
       // anything else (true/undefined from older servers) as enabled.
       chatEnabled: config.chatEnabled !== false,
+      // The In Theatres tab only shows where the showtimes job has run.
+      theatresEnabled: config.theatresEnabled === true,
       contextListMap,
       listToContext,
       getAvatar: (name) => avatarMap[name] || null,

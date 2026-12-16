@@ -10,6 +10,7 @@ import ListDetail from './pages/ListDetail';
 import TitleDetail from './pages/TitleDetail';
 import Collection from './pages/Collection';
 import Chat from './pages/Chat';
+import Theatres from './pages/Theatres';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/title/:id" element={<TitleDetail />} />
           <Route path="/collection" element={<Collection />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/theatres" element={<Theatres />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <NavBar />

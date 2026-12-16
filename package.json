@@ -18,6 +18,7 @@
     "import": "node seed-data/import.js",
     "enrich": "node scripts/enrich-tmdb.js",
     "enrich:ratings": "node scripts/enrich-ratings.js",
+    "showtimes": "node scripts/fetch-showtimes.js",
     "dedup": "node scripts/dedup-titles.js",
     "backfill-added-by": "node scripts/backfill-added-by.js",
     "icons": "node scripts/generate-icons.js",

@@ -164,6 +164,7 @@ function createTestApp(db, config = TEST_CONFIG) {
   app.use('/api/shortlists', require('../server/routes/shortlists'));
   app.use('/api/show-status', require('../server/routes/show-status'));
   app.use('/api/stats', require('../server/routes/stats'));
+  app.use('/api/showtimes', require('../server/routes/showtimes'));
 
   // Mirror the production global error handler so thrown errors become JSON.
   // eslint-disable-next-line no-unused-vars

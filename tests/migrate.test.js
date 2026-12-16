@@ -25,6 +25,7 @@ describe('migration runner', () => {
       '005_ratings',
       '006_unique_tmdb_id',
       '007_content_rating',
+      '008_showtimes',
     ]);
     assert.ok(hasColumn(db, 'lists', 'icon'));
     assert.ok(hasColumn(db, 'titles', 'rt_score'));
@@ -48,6 +49,8 @@ describe('migration runner', () => {
   it('rollbackLast reverses migrations newest-first, and migrate re-applies them', () => {
     const db = new Database(':memory:');
     migrate(db);
+    assert.equal(rollbackLast(db), '008_showtimes');
+    assert.ok(!hasTable(db, 'showtimes'), 'showtimes tables dropped');
     assert.equal(rollbackLast(db), '007_content_rating');
     assert.ok(!hasColumn(db, 'titles', 'content_rating'), 'titles.content_rating dropped');
     assert.equal(rollbackLast(db), '006_unique_tmdb_id');
@@ -70,6 +73,7 @@ describe('migration runner', () => {
         '005_ratings',
         '006_unique_tmdb_id',
         '007_content_rating',
+        '008_showtimes',
       ],
       're-applies'
     );

@@ -80,7 +80,16 @@ app.use('/api/chat', require('./lib/rate-limit').rateLimit({ windowMs: 60000, ma
 const chatEnabled = Boolean(
   process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY !== 'your-key-here'
 );
-app.get('/api/config', (req, res) => res.json({ ...familyConfig, chatEnabled }));
+// `theatresEnabled` does the same for the In Theatres tab: it only appears on an
+// instance where the showtimes job (`npm run showtimes`) has run at least once,
+// so a relative's install in another city never sees Vancouver cinemas.
+app.get('/api/config', (req, res) =>
+  res.json({
+    ...familyConfig,
+    chatEnabled,
+    theatresEnabled: require('./lib/showtimes').isEnabled(req.app.locals.db),
+  })
+);
 
 // Routes
 app.use('/api/titles', require('./routes/titles'));
@@ -95,6 +104,7 @@ app.use('/api/what-to-watch', require('./routes/what-to-watch'));
 app.use('/api/family-rotation', require('./routes/rotation').router);
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/show-status', require('./routes/show-status'));
+app.use('/api/showtimes', require('./routes/showtimes'));
 
 // JSON 404 for any unmatched API route (so the client always gets {error}, not HTML).
 app.use('/api', (req, res) => {

@@ -61,6 +61,7 @@ The app will be available at `http://localhost:3000` (dev) with the API on port 
 | `npm run prod:logs`                        | Tail production server logs                                                                  |
 | `npm run import`                           | Import seed data into the database                                                           |
 | `npm run enrich`                           | Fetch TMDB metadata for un-enriched titles                                                   |
+| `npm run showtimes`                        | Fetch cinema showtimes for the In Theatres tab (see [docs/SHOWTIMES.md](docs/SHOWTIMES.md))  |
 | `npm test`                                 | Run the test suite (`node --test`)                                                           |
 | `npm run format`                           | Format the codebase with Prettier                                                            |
 | `npm run db:pull` / `db:check` / `db:push` | Sync the local DB with production (see [docs/DATA-AND-BACKUPS.md](docs/DATA-AND-BACKUPS.md)) |
