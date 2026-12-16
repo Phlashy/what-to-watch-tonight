@@ -30,13 +30,14 @@ Times are stored exactly as the cinema posts them (Vancouver wall-clock time).
 
 ## Running it daily (Pi)
 
-Not installed yet. One cron line on the Pi, e.g. 04:30 each morning:
+Installed in the Pi's crontab on 15 Dec 2026 — 04:30 each morning:
 
 ```cron
-30 4 * * * cd ~/what-to-watch-tonight && /usr/bin/node scripts/fetch-showtimes.js >> ~/movie-night-data/showtimes.log 2>&1
+30 4 * * * cd ~/what-to-watch-tonight && NODE_PATH=server/node_modules /usr/bin/node scripts/fetch-showtimes.js >> ~/movie-night-data/showtimes.log 2>&1
 ```
 
-It takes about a minute. It uses the same `.env` as the server (`DB_PATH`,
+`NODE_PATH` is needed because the Pi only has the server's packages installed
+(same as the ratings job). It takes about a minute. It uses the same `.env` as the server (`DB_PATH`,
 `TMDB_API_KEY`, and `NTFY_TOPIC` if you want a push when a cinema fails).
 
 ## When a cinema breaks
