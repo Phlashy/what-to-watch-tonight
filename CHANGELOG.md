@@ -12,6 +12,12 @@ followed it — see `docs/AUDIT-OUTCOME.md` for the story and the result. Tiers
 
 ### Added
 
+- **"In progress" belongs to the latest viewing only.** Logging a later viewing
+  of something you'd marked in progress now settles it: the title counts as
+  finished unless the new viewing is marked in progress too. The earlier
+  sitting shows a quiet "Continued later" instead of the blue badge. Nothing is
+  rewritten — it's worked out when viewings are read (`server/lib/viewing-order.js`),
+  so deleting the later viewing brings "In progress" back.
 - **"In progress" is a marker beside the date, not a replacement for it.**
   Logging something you started but didn't finish used to blank the date, which
   sorted the viewing to the very end of the Watch Log — effectively invisible.

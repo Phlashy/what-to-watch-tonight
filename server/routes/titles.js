@@ -1,4 +1,5 @@
 const express = require('express');
+const { sortKey, continuedLater } = require('../lib/viewing-order');
 const router = express.Router();
 const { checkLength, LIMITS } = require('../lib/validate');
 const { mergeGroup } = require('../lib/merge-titles');
@@ -55,12 +56,13 @@ router.get('/:id', (req, res) => {
     .prepare(
       `
     SELECT v.*,
+      ${continuedLater('v')} as continued_later,
       json_group_array(json_object('person', vp.person, 'role', vp.role, 'rating', vp.rating)) as people
     FROM viewings v
     LEFT JOIN viewing_people vp ON v.id = vp.viewing_id
     WHERE v.title_id = ?
     GROUP BY v.id
-    ORDER BY v.date DESC NULLS LAST
+    ORDER BY ${sortKey('v')} DESC NULLS LAST, v.id DESC
   `
     )
     .all(req.params.id);

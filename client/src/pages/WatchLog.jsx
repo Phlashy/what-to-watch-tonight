@@ -28,6 +28,10 @@ function ViewingRow({ v }) {
   const watchers = people.map((p) => p.person);
   // Started but not finished. Normally still has the date it was watched.
   const inProgress = v.date_precision === 'in_progress';
+  // Only the latest viewing of a title can still be "in progress". If there's a
+  // later viewing, this one was just the first sitting — the later one says how
+  // it ended.
+  const continuedLater = Boolean(v.continued_later);
 
   const dateLabel = v.date
     ? new Date(v.date + 'T00:00:00').toLocaleDateString('en-CA', {
@@ -82,9 +86,14 @@ function ViewingRow({ v }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
             {dateLabel && <span className="text-xs text-slate-500">{dateLabel}</span>}
-            {inProgress && (
+            {inProgress && !continuedLater && (
               <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
                 In progress
+              </span>
+            )}
+            {inProgress && continuedLater && (
+              <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-slate-700 text-slate-400">
+                Continued later
               </span>
             )}
           </div>

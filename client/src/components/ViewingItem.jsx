@@ -30,6 +30,9 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
   const isFamilyNight = draft.tags.includes('family_movie_night');
   // Started but not finished — a marker alongside the date, not instead of it.
   const inProgress = v.date_precision === 'in_progress';
+  // Only the latest viewing can still be "in progress"; an earlier one with a
+  // later viewing after it was continued (see server/lib/viewing-order.js).
+  const continuedLater = Boolean(v.continued_later);
 
   const dateLabel = v.date
     ? new Date(v.date + 'T00:00:00').toLocaleDateString('en-CA', {
@@ -312,9 +315,14 @@ export default function ViewingItem({ v, onDelete, onSaved }) {
       <div className="flex items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
           {dateLabel}
-          {inProgress && (
+          {inProgress && !continuedLater && (
             <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
               In progress
+            </span>
+          )}
+          {inProgress && continuedLater && (
+            <span className="text-xs rounded-full px-2 py-0.5 font-medium bg-slate-700 text-slate-400">
+              Continued later
             </span>
           )}
         </span>

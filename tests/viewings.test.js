@@ -119,6 +119,71 @@ describe('Viewings API', () => {
       assert.equal(res.body.date, '2025-02-02');
     });
 
+    describe('in progress applies only to the latest viewing of a title', () => {
+      // Its own database so the other tests' viewings can't count as "later".
+      let app2, ids2;
+      const log = (body) =>
+        request(app2)
+          .post('/api/viewings')
+          .send({ title_id: ids2.titles.spiritedAway, ...body });
+      const flags = async () => {
+        const res = await request(app2).get('/api/viewings');
+        return Object.fromEntries(res.body.viewings.map((v) => [v.id, v.continued_later]));
+      };
+
+      before(() => {
+        const db2 = createTestDb();
+        ids2 = seedTestData(db2);
+        app2 = createTestApp(db2);
+      });
+
+      it('a lone in-progress viewing is not marked as continued', async () => {
+        const first = await log({ date: '2025-05-01', date_precision: 'in_progress' });
+        assert.equal((await flags())[first.body.id], 0);
+      });
+
+      it('a later viewing marks the earlier one as continued, in the log and on the title', async () => {
+        const second = await log({ date: '2025-05-03' });
+        const res = await request(app2).get('/api/viewings');
+        const [latest, earlier] = res.body.viewings;
+        assert.equal(latest.id, second.body.id);
+        assert.equal(latest.continued_later, 0);
+        assert.equal(earlier.date_precision, 'in_progress');
+        assert.equal(earlier.continued_later, 1);
+
+        const title = await request(app2).get(`/api/titles/${ids2.titles.spiritedAway}`);
+        assert.deepEqual(
+          title.body.viewings.map((v) => v.continued_later),
+          [0, 1]
+        );
+      });
+
+      it('a second viewing on the same day counts as later', async () => {
+        const third = await log({ date: '2025-05-03', date_precision: 'in_progress' });
+        const f = await flags();
+        assert.equal(f[third.body.id], 0);
+        assert.equal(Object.values(f).filter((x) => x === 0).length, 1);
+      });
+
+      it('a viewing with an unknown date never counts as later', async () => {
+        const other = await request(app2).post('/api/viewings').send({
+          title_id: ids2.titles.princessBride,
+          date: '2025-06-01',
+          date_precision: 'in_progress',
+        });
+        await request(app2)
+          .post('/api/viewings')
+          .send({ title_id: ids2.titles.princessBride, date: null, date_precision: 'unknown' });
+        assert.equal((await flags())[other.body.id], 0);
+      });
+
+      it("another title's viewings don't count", async () => {
+        const f = await flags();
+        // Spirited Away's latest is still the only one of its three not continued.
+        assert.equal(Object.values(f).filter((x) => x === 1).length, 2);
+      });
+    });
+
     it('filters by person', async () => {
       const res = await request(app).get('/api/viewings?person=Davin');
       assert.ok(res.body.viewings.length >= 1);
