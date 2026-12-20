@@ -141,6 +141,75 @@ describe('showtimes: VIFF Centre', () => {
   });
 });
 
+describe('showtimes: Cineplex (optional, needs a key)', () => {
+  const cineplex = require('../server/lib/showtimes/cineplex');
+  const day = () => JSON.parse(fixture('cineplex-showtimes.json'));
+
+  it('is switched off entirely when no key is configured', () => {
+    assert.deepEqual(cineplex.sources(''), []);
+    assert.deepEqual(
+      cineplex.sources('k').map((s) => s.id),
+      ['cineplex-fifth', 'cineplex-scotiabank', 'cineplex-ivillage']
+    );
+  });
+
+  it('counts each physical screening once, however many ticket types list it', () => {
+    const films = cineplex.parseDay(day());
+    const avengers = films.find((f) => f.title === 'Avengers: Doomsday');
+    // 4 in the AVX room (listed 4 ways), 4 ScreenX, 3 in 3D, 3 in the D-BOX
+    // room (listed twice), 5 regular = 19 — the raw payload lists 26.
+    assert.equal(avengers.showtimes.length, 19);
+    assert.equal(avengers.runtime_minutes, 151);
+    assert.equal(avengers.url, 'https://www.cineplex.com/Movie/avengers-doomsday');
+    const avx = avengers.showtimes.find((s) => s.time === '19:10');
+    assert.equal(avx.date, '2026-12-20');
+    assert.equal(avx.venue, 'UltraAVX 3D', 'D-BOX / Dolby / laser are left off the label');
+    assert.equal(avengers.showtimes.find((s) => s.time === '13:15').venue, null);
+    const dune = films.find((f) => f.title === 'Dune: Part Three');
+    assert.equal(dune.showtimes.filter((s) => s.venue === 'IMAX').length, 4);
+  });
+
+  it('only asks for bookable dates in the next two weeks', () => {
+    const bookable = JSON.parse(fixture('cineplex-dates.json'));
+    assert.deepEqual(cineplex.datesToFetch(bookable, '2026-12-21'), [
+      '2026-12-21',
+      '2026-12-22',
+      '2026-12-23',
+      '2026-12-24',
+    ]);
+    assert.throws(() => cineplex.datesToFetch({ statusCode: 401 }, '2026-12-21'));
+  });
+
+  it('reads one cinema: dates first, then a request per day, sending the key', async () => {
+    const asked = [];
+    const fetchText = async (url, opts) => {
+      asked.push(url);
+      assert.equal(opts.headers['Ocp-Apim-Subscription-Key'], 'test-key');
+      if (url.includes('/dates/bookable'))
+        return JSON.stringify([
+          '2026-12-20T00:00:00',
+          '2026-12-21T00:00:00',
+          '2027-03-01T00:00:00',
+        ]);
+      const d = day();
+      if (url.includes('date=12/21/2026')) {
+        // Same films next day: screenings must merge under one film, not duplicate it.
+        d[0].dates[0].movies = d[0].dates[0].movies.slice(1);
+        for (const e of d[0].dates[0].movies[0].experiences)
+          for (const s of e.sessions)
+            s.showStartDateTime = s.showStartDateTime.replace('12-20', '12-21');
+      }
+      return JSON.stringify(d);
+    };
+    const [fifth] = cineplex.sources('test-key');
+    const films = await fifth.fetchFilms({ fetchText, today: '2026-12-20' });
+    assert.equal(asked.length, 3, 'dates + two days; the March date is outside the window');
+    assert.ok(asked[1].includes('locationId=1149&date=12/20/2026'));
+    assert.equal(films.length, 2);
+    assert.equal(films.find((f) => f.title === 'Dune: Part Three').showtimes.length, 16);
+  });
+});
+
 describe('showtimes: storing and serving', () => {
   let db, app, ids;
   const fakeSource = (id, films) => ({ id, name: id, fetchFilms: async () => films });
@@ -323,6 +392,24 @@ describe('showtimes: storing and serving', () => {
 
     const windowed = await request(app).get(`/api/showtimes?from=${far}2&to=${far}2`);
     assert.equal(windowed.body.showtimes.length, 1);
+  });
+
+  it('lists a Cineplex cinema only after it has been read here', async () => {
+    const before = await request(app).get('/api/showtimes');
+    assert.deepEqual(
+      before.body.sources.map((s) => s.source),
+      ['rio', 'cinematheque', 'viff']
+    );
+    await showtimes.refreshAll(db, {
+      today: TODAY,
+      sources: [fakeSource('cineplex-fifth', [film('a', 'Elsinore', [['2099-01-01', '19:00']])])],
+    });
+    const after = await request(app).get('/api/showtimes');
+    assert.deepEqual(
+      after.body.sources.map((s) => s.source),
+      ['rio', 'cinematheque', 'viff', 'cineplex-fifth']
+    );
+    assert.equal(after.body.sources[3].name, 'Fifth Avenue Cinemas');
   });
 
   it('only switches the tab on once the fetch job has run', async () => {

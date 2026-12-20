@@ -20,6 +20,19 @@ const CINEMAS = {
     chip: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
   },
   viff: { short: 'VIFF', chip: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+  // Cineplex cinemas only appear where the server reads them (see /api/showtimes `sources`).
+  'cineplex-fifth': {
+    short: 'Fifth Ave',
+    chip: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+  },
+  'cineplex-scotiabank': {
+    short: 'Scotiabank',
+    chip: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  },
+  'cineplex-ivillage': {
+    short: 'Intl Village',
+    chip: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+  },
 };
 
 const TIME_FILTERS = [
@@ -56,7 +69,14 @@ function endTime(hhmm, runtime) {
   return formatTime(`${Math.floor(total / 60) % 24}:${String(total % 60).padStart(2, '0')}`);
 }
 
-function Screening({ show, film, expanded, onToggle, otherShows }) {
+/**
+ * One film at one cinema on the chosen day. A film showing once (typical for
+ * the Rio or the Cinematheque) is a single line; a film with many showings
+ * (typical for Cineplex) lists every time as a chip that opens its tickets.
+ */
+function FilmRow({ shows, film, expanded, onToggle, otherShows }) {
+  const show = shows[0];
+  const multi = shows.length > 1;
   const cinema = CINEMAS[film.source] || {
     short: film.source,
     chip: 'bg-slate-800 text-slate-300',
@@ -69,6 +89,10 @@ function Screening({ show, film, expanded, onToggle, otherShows }) {
     film.runtime_minutes && `${film.runtime_minutes} min`,
   ].filter(Boolean);
 
+  const byDay = new Map();
+  for (const o of otherShows) byDay.set(o.date, [...(byDay.get(o.date) || []), o.time]);
+  const otherDays = [...byDay.entries()];
+
   return (
     <li className="border-b border-slate-800/60">
       <button
@@ -80,11 +104,15 @@ function Screening({ show, film, expanded, onToggle, otherShows }) {
           <div className="text-sm font-semibold text-slate-100 tabular-nums">
             {formatTime(show.time)}
           </div>
-          {ends && <div className="text-[11px] text-slate-500 tabular-nums">to {ends}</div>}
+          {multi ? (
+            <div className="text-[11px] text-slate-500">+{shows.length - 1} more</div>
+          ) : (
+            ends && <div className="text-[11px] text-slate-500 tabular-nums">to {ends}</div>
+          )}
         </div>
-        {film.poster_url ? (
+        {film.poster_url || film.image_url ? (
           <img
-            src={film.poster_url}
+            src={film.poster_url || film.image_url}
             alt=""
             loading="lazy"
             className="w-10 h-[60px] rounded object-cover flex-shrink-0 bg-slate-800"
@@ -106,7 +134,7 @@ function Screening({ show, film, expanded, onToggle, otherShows }) {
               className={`text-[11px] font-medium border rounded-full px-2 py-0.5 ${cinema.chip}`}
             >
               {cinema.short}
-              {show.venue ? ` · ${show.venue}` : ''}
+              {!multi && show.venue ? ` · ${show.venue}` : ''}
             </span>
             {film.library?.rt_score != null && (
               <span className="text-[11px] text-slate-300">🍅 {film.library.rt_score}%</span>
@@ -119,40 +147,73 @@ function Screening({ show, film, expanded, onToggle, otherShows }) {
             {!seen && film.library?.list_count > 0 && (
               <span className="text-[11px] text-amber-400 font-medium">★ On a list</span>
             )}
-            {show.sold_out ? (
+            {!multi && show.sold_out ? (
               <span className="text-[11px] text-red-400 font-medium">Sold out</span>
             ) : null}
           </div>
         </div>
       </button>
 
+      {multi && (
+        <div className="px-4 pb-3 pl-[5.75rem] flex flex-wrap gap-1.5">
+          {shows.map((s) => {
+            const label = (
+              <>
+                {formatTime(s.time)}
+                {s.venue && <span className="opacity-60"> {s.venue}</span>}
+              </>
+            );
+            const cls = 'text-xs rounded-md px-2 py-1 tabular-nums';
+            return s.sold_out || !s.ticket_url ? (
+              <span key={s.id} className={`${cls} bg-slate-900 text-slate-600 line-through`}>
+                {label}
+              </span>
+            ) : (
+              <a
+                key={s.id}
+                href={s.ticket_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${cls} bg-slate-800 hover:bg-slate-700 text-slate-200`}
+              >
+                {label}
+              </a>
+            );
+          })}
+        </div>
+      )}
+
       {expanded && (
         <div className="px-4 pb-4 pl-[5.75rem] space-y-3">
           {film.synopsis && (
             <p className="text-sm text-slate-400 leading-relaxed">{film.synopsis}</p>
           )}
-          {otherShows.length > 0 && (
+          {otherDays.length > 0 && (
             <div>
               <div className="text-[11px] uppercase tracking-wide text-slate-500 mb-1">
-                Also showing
+                Other days here
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {otherShows.map((o) => {
-                  const p = dateParts(o.date);
+              <div className="space-y-1">
+                {otherDays.slice(0, 7).map(([date, times]) => {
+                  const p = dateParts(date);
                   return (
-                    <span
-                      key={o.id}
-                      className="text-xs bg-slate-800 text-slate-300 rounded-md px-2 py-1 tabular-nums"
-                    >
-                      {p.weekday} {p.month} {p.day} · {formatTime(o.time)}
-                    </span>
+                    <div key={date} className="text-xs text-slate-400 tabular-nums">
+                      <span className="text-slate-300">
+                        {p.weekday} {p.month} {p.day}
+                      </span>{' '}
+                      · {times.slice(0, 5).map(formatTime).join(', ')}
+                      {times.length > 5 ? ` +${times.length - 5}` : ''}
+                    </div>
                   );
                 })}
+                {otherDays.length > 7 && (
+                  <div className="text-xs text-slate-500">and {otherDays.length - 7} more days</div>
+                )}
               </div>
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            {show.ticket_url && !show.sold_out && (
+            {!multi && show.ticket_url && !show.sold_out && (
               <a
                 href={show.ticket_url}
                 target="_blank"
@@ -226,6 +287,17 @@ export default function Theatres() {
   const timeTest = (TIME_FILTERS.find((t) => t.value === timeFilter) || TIME_FILTERS[0]).test;
   const todays = eligible.filter((s) => s.date === activeDay && timeTest(s.time));
   const hiddenByTime = eligible.filter((s) => s.date === activeDay).length - todays.length;
+  // One row per film per cinema (a film row already belongs to one cinema),
+  // ordered by its first showing that passes the time filter.
+  const groups = [];
+  const groupIndex = new Map();
+  for (const s of todays) {
+    if (!groupIndex.has(s.film_id)) {
+      groupIndex.set(s.film_id, groups.length);
+      groups.push([]);
+    }
+    groups[groupIndex.get(s.film_id)].push(s);
+  }
 
   const failing = (data?.sources || []).filter((s) => s.last_error);
 
@@ -238,7 +310,11 @@ export default function Theatres() {
       <div className="bg-slate-950 sticky top-0 z-10 border-b border-slate-800/50">
         <div className="px-4 pt-safe pb-3">
           <h1 className="text-2xl font-bold">In Theatres</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Rio · Cinematheque · VIFF Centre</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {data
+              ? data.sources.map((s) => CINEMAS[s.source]?.short || s.name).join(' · ')
+              : 'Local cinemas'}
+          </p>
         </div>
 
         {days.length > 0 && (
@@ -288,7 +364,8 @@ export default function Theatres() {
               </button>
             ))}
             <span className="w-px bg-slate-800 flex-shrink-0 mx-1" />
-            {Object.entries(CINEMAS).map(([id, c]) => {
+            {data.sources.map(({ source: id, name }) => {
+              const c = CINEMAS[id] || { short: name, chip: 'bg-slate-800 text-slate-300' };
               const on = !hidden.includes(id);
               return (
                 <button
@@ -332,20 +409,23 @@ export default function Theatres() {
         <>
           <h2 className="px-4 pt-4 pb-1 text-sm font-semibold text-slate-300">
             {dateParts(activeDay).long}
-            <span className="text-slate-500 font-normal"> · {todays.length} screenings</span>
+            <span className="text-slate-500 font-normal">
+              {' '}
+              · {groups.length} films · {todays.length} screenings
+            </span>
           </h2>
           <ul>
-            {todays.map((s) => {
-              const film = filmsById.get(s.film_id);
+            {groups.map((shows) => {
+              const filmId = shows[0].film_id;
               return (
-                <Screening
-                  key={s.id}
-                  show={s}
-                  film={film}
-                  expanded={openId === s.id}
-                  onToggle={() => setOpenId(openId === s.id ? null : s.id)}
+                <FilmRow
+                  key={filmId}
+                  shows={shows}
+                  film={filmsById.get(filmId)}
+                  expanded={openId === filmId}
+                  onToggle={() => setOpenId(openId === filmId ? null : filmId)}
                   otherShows={data.showtimes.filter(
-                    (o) => o.film_id === s.film_id && o.id !== s.id
+                    (o) => o.film_id === filmId && o.date !== activeDay
                   )}
                 />
               );

@@ -11,14 +11,26 @@
  */
 const { vancouverToday, normalizeTitle } = require('./util');
 
+const cineplex = require('./cineplex');
+
+// Read every day. Always present.
 const SOURCES = [require('./rio'), require('./cinematheque'), require('./viff')];
+
+/**
+ * Every cinema this install can read: the three above, plus the Cineplex
+ * cinemas when CINEPLEX_API_KEY is set (see cineplex.js for why that one is
+ * optional, unofficial, and run less often).
+ */
+function allSources() {
+  return [...SOURCES, ...cineplex.sources()];
+}
 
 // Identify honestly as a script (no personal details), like a feed reader would.
 const USER_AGENT = 'MovieNightShowtimes/1.0 (personal schedule reader; one visit a day)';
 
-async function defaultFetchText(url) {
+async function defaultFetchText(url, { headers = {} } = {}) {
   const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/json' },
+    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/json', ...headers },
     signal: AbortSignal.timeout(30000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
@@ -118,7 +130,7 @@ function recordResult(db, source, { ok, error = null, count = null }) {
  */
 async function refreshAll(db, opts = {}) {
   const {
-    sources = SOURCES,
+    sources = allSources(),
     fetchText = defaultFetchText,
     pause = () => sleep(500),
     today = vancouverToday(),
@@ -267,7 +279,10 @@ function listShowtimes(db, { from, to } = {}) {
       .all()
       .map((r) => [r.source, r])
   );
-  const sources = SOURCES.map((s) => {
+  // The everyday cinemas are always listed; a Cineplex cinema only once it has
+  // been read here at least once (so installs without a key never mention it).
+  const known = [...SOURCES, ...cineplex.THEATRES.filter((t) => status.has(t.id))];
+  const sources = known.map((s) => {
     const row = status.get(s.id);
     return {
       source: s.id,
@@ -291,6 +306,7 @@ function isEnabled(db) {
 
 module.exports = {
   SOURCES,
+  allSources,
   refreshAll,
   saveSource,
   matchTmdb,

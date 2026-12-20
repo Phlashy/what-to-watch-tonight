@@ -1,0 +1,621 @@
+[
+ {
+  "theatre": "Scotiabank Theatre Vancouver",
+  "theatreId": 1422,
+  "dates": [
+   {
+    "startDate": "2026-12-20T00:00:00",
+    "movies": [
+     {
+      "id": 34362,
+      "presentationType": "Film Presentation",
+      "name": "Avengers: Doomsday",
+      "filmUrl": "avengers-doomsday",
+      "isEvent": false,
+      "runtimeInMinutes": 151,
+      "mediumPosterImageUrl": "https://mediafiles.cineplex.com/Central/Film/Posters/34362_320_470.jpg",
+      "genres": [],
+      "experiences": [
+       {
+        "experienceTypes": [
+         "UltraAVX",
+         "3D",
+         "D-BOX",
+         "Dolby Atmos",
+         "Laser Projection"
+        ],
+        "order": 2,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282232&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282232,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T19:10:00",
+          "showStartDateTimeUtc": "2026-12-21T02:10:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 115,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282233&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282233,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T23:00:00",
+          "showStartDateTimeUtc": "2026-12-21T06:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 199,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "UltraAVX",
+         "3D",
+         "Dolby Atmos",
+         "Laser Projection"
+        ],
+        "order": 3,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282232&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282232,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T19:10:00",
+          "showStartDateTimeUtc": "2026-12-21T02:10:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 115,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282233&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282233,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T23:00:00",
+          "showStartDateTimeUtc": "2026-12-21T06:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 199,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "UltraAVX",
+         "D-BOX",
+         "Dolby Atmos",
+         "Laser Projection"
+        ],
+        "order": 4,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282230&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282230,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T11:30:00",
+          "showStartDateTimeUtc": "2026-12-20T18:30:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 96,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282231&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282231,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T15:20:00",
+          "showStartDateTimeUtc": "2026-12-20T22:20:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 109,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "UltraAVX",
+         "Dolby Atmos",
+         "Laser Projection"
+        ],
+        "order": 5,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282230&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282230,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T11:30:00",
+          "showStartDateTimeUtc": "2026-12-20T18:30:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 96,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282231&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282231,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T15:20:00",
+          "showStartDateTimeUtc": "2026-12-20T22:20:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 109,
+          "isSoldOut": false,
+          "auditorium": "AVX #2"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "ScreenX"
+        ],
+        "order": 6,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282768&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282768,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T11:00:00",
+          "showStartDateTimeUtc": "2026-12-20T18:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 132,
+          "isSoldOut": false,
+          "auditorium": "Aud 06"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282769&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282769,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T14:50:00",
+          "showStartDateTimeUtc": "2026-12-20T21:50:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 88,
+          "isSoldOut": false,
+          "auditorium": "Aud 06"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282770&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282770,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T18:40:00",
+          "showStartDateTimeUtc": "2026-12-21T01:40:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 100,
+          "isSoldOut": false,
+          "auditorium": "Aud 06"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=282771&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 282771,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T22:30:00",
+          "showStartDateTimeUtc": "2026-12-21T05:30:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 167,
+          "isSoldOut": false,
+          "auditorium": "Aud 06"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "3D"
+        ],
+        "order": 7,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288251&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288251,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T19:00:00",
+          "showStartDateTimeUtc": "2026-12-21T02:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 219,
+          "isSoldOut": false,
+          "auditorium": "Aud 04"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288250&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288250,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T20:45:00",
+          "showStartDateTimeUtc": "2026-12-21T03:45:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 157,
+          "isSoldOut": false,
+          "auditorium": "Aud 08"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288322&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288322,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T22:15:00",
+          "showStartDateTimeUtc": "2026-12-21T05:15:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 231,
+          "isSoldOut": false,
+          "auditorium": "Aud 04"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "D-BOX"
+        ],
+        "order": 8,
+        "isCcEnabled": true,
+        "isDsEnabled": false,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287824&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287824,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T14:20:00",
+          "showStartDateTimeUtc": "2026-12-20T21:20:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 107,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287827&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287827,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T18:10:00",
+          "showStartDateTimeUtc": "2026-12-21T01:10:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 91,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287826&VISTAHOCategoryCode=0000000004&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287826,
+          "areaCode": "0000000004",
+          "showStartDateTime": "2026-12-20T22:00:00",
+          "showStartDateTimeUtc": "2026-12-21T05:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 159,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "Regular"
+        ],
+        "order": 9,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287825&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287825,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T10:30:00",
+          "showStartDateTimeUtc": "2026-12-20T17:30:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 124,
+          "isSoldOut": false,
+          "auditorium": "Aud 08"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288252&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288252,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T13:15:00",
+          "showStartDateTimeUtc": "2026-12-20T20:15:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 111,
+          "isSoldOut": false,
+          "auditorium": "Aud 03"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288254&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288254,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T13:50:00",
+          "showStartDateTimeUtc": "2026-12-20T20:50:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 107,
+          "isSoldOut": false,
+          "auditorium": "Aud 07"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288255&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288255,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T17:40:00",
+          "showStartDateTimeUtc": "2026-12-21T00:40:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 70,
+          "isSoldOut": false,
+          "auditorium": "Aud 07"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=288256&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 288256,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T21:15:00",
+          "showStartDateTimeUtc": "2026-12-21T04:15:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 107,
+          "isSoldOut": false,
+          "auditorium": "Aud 07"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "Regular"
+        ],
+        "order": 10,
+        "isCcEnabled": true,
+        "isDsEnabled": false,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287824&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287824,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T14:20:00",
+          "showStartDateTimeUtc": "2026-12-20T21:20:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 107,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287827&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287827,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T18:10:00",
+          "showStartDateTimeUtc": "2026-12-21T01:10:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 91,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287826&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287826,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T22:00:00",
+          "showStartDateTimeUtc": "2026-12-21T05:00:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 159,
+          "isSoldOut": false,
+          "auditorium": "Aud 05"
+         }
+        ]
+       }
+      ],
+      "localRating": "PG",
+      "languageCode": "EN",
+      "language": "English",
+      "subtitleLanguage": "",
+      "marketLanguageCode": "EN",
+      "detailPageUrl": "https://www.cineplex.com/Movie/avengers-doomsday",
+      "passesAllowed": true,
+      "hasPosterImage": true
+     },
+     {
+      "id": 37998,
+      "presentationType": "Film Presentation",
+      "name": "Dune: Part Three",
+      "filmUrl": "dune-part-three",
+      "isEvent": false,
+      "runtimeInMinutes": 150,
+      "mediumPosterImageUrl": "https://mediafiles.cineplex.com/Central/Film/Posters/37998_320_470.jpg",
+      "genres": [
+       "Action",
+       "Drama"
+      ],
+      "experiences": [
+       {
+        "experienceTypes": [
+         "IMAX",
+         "Laser Projection"
+        ],
+        "order": 2,
+        "isCcEnabled": true,
+        "isDsEnabled": false,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=283419&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 283419,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T12:35:00",
+          "showStartDateTimeUtc": "2026-12-20T19:35:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 163,
+          "isSoldOut": false,
+          "auditorium": "IMAX #1"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=283418&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 283418,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T15:55:00",
+          "showStartDateTimeUtc": "2026-12-20T22:55:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 143,
+          "isSoldOut": false,
+          "auditorium": "IMAX #1"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=283417&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 283417,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T19:25:00",
+          "showStartDateTimeUtc": "2026-12-21T02:25:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 131,
+          "isSoldOut": false,
+          "auditorium": "IMAX #1"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=283416&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 283416,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T22:45:00",
+          "showStartDateTimeUtc": "2026-12-21T05:45:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 287,
+          "isSoldOut": false,
+          "auditorium": "IMAX #1"
+         }
+        ]
+       },
+       {
+        "experienceTypes": [
+         "Regular"
+        ],
+        "order": 3,
+        "isCcEnabled": true,
+        "isDsEnabled": true,
+        "sessions": [
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287921&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287921,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T11:40:00",
+          "showStartDateTimeUtc": "2026-12-20T18:40:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 138,
+          "isSoldOut": false,
+          "auditorium": "Aud 09"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287922&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287922,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T15:10:00",
+          "showStartDateTimeUtc": "2026-12-20T22:10:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 104,
+          "isSoldOut": false,
+          "auditorium": "Aud 09"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287923&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287923,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T18:45:00",
+          "showStartDateTimeUtc": "2026-12-21T01:45:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 106,
+          "isSoldOut": false,
+          "auditorium": "Aud 09"
+         },
+         {
+          "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=287924&VISTAHOCategoryCode=0000000001&LocationId=1422&IsSeriesShowtime=False",
+          "vistaSessionId": 287924,
+          "areaCode": "0000000001",
+          "showStartDateTime": "2026-12-20T22:15:00",
+          "showStartDateTimeUtc": "2026-12-21T05:15:00Z",
+          "isInThePast": false,
+          "isReservedSeating": true,
+          "isShowtimeEnabledOnline": true,
+          "seatsRemaining": 142,
+          "isSoldOut": false,
+          "auditorium": "Aud 09"
+         }
+        ]
+       }
+      ],
+      "localRating": "PG",
+      "languageCode": "EN",
+      "language": "English",
+      "subtitleLanguage": "",
+      "marketLanguageCode": "EN",
+      "detailPageUrl": "https://www.cineplex.com/Movie/dune-part-three",
+      "passesAllowed": false,
+      "hasPosterImage": true
+     }
+    ]
+   }
+  ]
+ }
+]
