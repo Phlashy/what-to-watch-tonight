@@ -1,7 +1,6 @@
 const { describe, it, before } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request } = require('./helpers');
 
 // Integration tests — exercise the REAL titles routes (server/routes/titles.js).
 describe('Titles API', () => {

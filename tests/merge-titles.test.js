@@ -1,7 +1,6 @@
 const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request } = require('./helpers');
 const { mergeDuplicateTitles, pickCanonicalId } = require('../server/lib/merge-titles');
 
 // Duplicate titles — two rows for the same film, sharing a tmdb_id.

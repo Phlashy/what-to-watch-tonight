@@ -1,7 +1,6 @@
 const { describe, it, before } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request } = require('./helpers');
 
 // Integration test — exercises the REAL GET /api/what-to-watch/:context handler
 // (server/routes/what-to-watch.js) against an in-memory database, not a copy.

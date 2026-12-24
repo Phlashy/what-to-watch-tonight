@@ -1,7 +1,6 @@
 const { describe, it, before } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request } = require('./helpers');
 
 // Integration tests for input validation (server/lib/validate.js), exercised
 // through the real routes + middleware mounted by createTestApp.

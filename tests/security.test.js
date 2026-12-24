@@ -1,6 +1,6 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
+const { request } = require('./helpers');
 const express = require('../server/node_modules/express');
 const { requireAuth } = require('../server/lib/auth');
 const { rateLimit } = require('../server/lib/rate-limit');

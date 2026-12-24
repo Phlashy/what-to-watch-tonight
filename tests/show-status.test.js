@@ -1,7 +1,6 @@
 const { describe, it, before, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp, TEST_CONFIG } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request, TEST_CONFIG } = require('./helpers');
 
 // Integration tests — exercise the REAL show-status routes (server/routes/show-status.js),
 // including the gated auto-remove-from-lists behavior.
