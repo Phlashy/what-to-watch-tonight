@@ -1,7 +1,6 @@
 const { describe, it, before, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const request = require('supertest');
-const { createTestDb, seedTestData, createTestApp } = require('./helpers');
+const { createTestDb, seedTestData, createTestApp, request } = require('./helpers');
 
 // Integration test — exercises the REAL POST /api/viewings handler and its side
 // effects (remove-from-family-list, rotation advance, picked_by scope).

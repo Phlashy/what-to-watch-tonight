@@ -74,6 +74,9 @@ docs/               architecture, deployment, contributing, data/backups, audit
 - Tests build an in-memory database via the **same migration runner** as
   production (`createTestDb`) and exercise the **real route handlers** over HTTP
   via `createTestApp(db)` + supertest — not reimplemented SQL.
+- Import `request` from `tests/helpers.js`, **not** from `supertest` directly.
+  Supertest's own server can end up sharing a port with another program on a
+  Mac, which makes tests fail at random (the comment in `helpers.js` explains).
 - **Adding/changing a route?** Add an integration test in `tests/`. Cover the
   happy path plus the error paths (400/404/409, etc.).
 - **Changing the schema?** Add a new numbered migration in `server/migrations/`

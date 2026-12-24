@@ -2,7 +2,10 @@
  * Test helpers — provides an isolated in-memory SQLite database
  * and lightweight request helpers for testing Express routes.
  */
+const http = require('node:http');
+const { before, after } = require('node:test');
 const Database = require('better-sqlite3');
+const supertest = require('supertest');
 // Use the SAME express the route modules resolve (it lives in server/node_modules),
 // so the test app and the routers share one express instance.
 const express = require('../server/node_modules/express');
@@ -175,4 +178,45 @@ function createTestApp(db, config = TEST_CONFIG) {
   return app;
 }
 
-module.exports = { createTestDb, seedTestData, createTestApp, TEST_CONFIG };
+/**
+ * One web server per test file, listening on 127.0.0.1 only.
+ *
+ * Why not supertest's own `request(app)`? It starts a server on every network
+ * interface at a random port, then connects to 127.0.0.1. macOS will happily
+ * pick a port that another program (Ollama, Claude Code, ...) already holds on
+ * 127.0.0.1, and that program then answers the test's request. The result was a
+ * random failure in roughly 1 run in 8. Asking for 127.0.0.1 explicitly means
+ * the port is guaranteed to be ours.
+ *
+ * Each app gets its own URL prefix (/app0, /app1, ...), which is stripped before
+ * the app sees the request.
+ */
+const apps = [];
+const server = http.createServer((req, res) => {
+  const [prefix, index] = req.url.match(/^\/app(\d+)/);
+  req.url = req.url.slice(prefix.length);
+  apps[index](req, res);
+});
+
+before(
+  () =>
+    new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    })
+);
+after(() => server.close());
+
+/**
+ * Drop-in replacement for supertest's `request(app)`. Always use this one;
+ * tests/helpers.test.js fails if a test file requires supertest directly.
+ * Call it inside a test or hook (the server is not up before then).
+ */
+function request(app) {
+  let index = apps.indexOf(app);
+  if (index === -1) index = apps.push(app) - 1;
+  const { address, port } = server.address();
+  return supertest(`http://${address}:${port}/app${index}`);
+}
+
+module.exports = { createTestDb, seedTestData, createTestApp, request, TEST_CONFIG };
