@@ -251,6 +251,7 @@ export default function TitleDetail() {
       [footprint.listItems, 'list', 'lists'],
       [footprint.collection, 'disc/digital copy', 'disc/digital copies'],
       [footprint.shortlists, 'star', 'stars'],
+      [footprint.optionBoards, 'Options entry', 'Options entries'],
     ]
       .filter(([n]) => n > 0)
       .map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);

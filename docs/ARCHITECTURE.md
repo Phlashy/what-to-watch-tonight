@@ -29,7 +29,7 @@ passwords by default), and logs/browses what the family watches.
 │               optional shared-password auth · chat rate-limit   │
 │   routes:  titles · viewings · lists · shortlists · collection  │
 │            what-to-watch · family-rotation · stats · show-status│
-│            tmdb (proxy) · chat (Claude)                         │
+│            options · tmdb (proxy) · chat (Claude)               │
 │   lib:     rotation · show-status · validate · auth · rate-limit│
 │            migrate (schema runner)                              │
 │   global JSON error handler + JSON 404                          │
@@ -102,6 +102,9 @@ erDiagram
     titles ||--o{ show_status : "progress (per person)"
     viewings ||--o{ viewing_people : "watched by"
     lists ||--o{ list_items : "contains"
+    option_boards ||--o{ option_candidates : "offers"
+    titles ||--o{ option_candidates : "an option on"
+    option_candidates ||--o{ option_votes : "votes on"
     titles {
       int id PK
       string title
@@ -137,6 +140,8 @@ erDiagram
     shortlists { int id PK  int title_id FK  string person  string context }
     collection { int id PK  int title_id FK  string format  string platform }
     show_status { int id PK  int title_id FK  string person  string status }
+    option_boards { int id PK  string participants "JSON"  string status  int decided_title_id FK  int watched_viewing_id FK }
+    option_candidates { int id PK  int board_id FK  int title_id FK  string added_by  string source  int position }
     settings { string key PK  string value }
     people { string name PK }
 ```
@@ -146,6 +151,9 @@ Notes:
 - **People are referenced by name string** (not a foreign key) from
   `viewing_people`, `shortlists`, `show_status`, `list_items.added_by`,
   `viewings.picked_by`. Identity is a free-text string everywhere.
+- **Options boards are kept as history**, so they go on pointing at titles and
+  viewings. Anything that deletes either must call `lib/option-boards.js` first,
+  or the foreign keys will refuse (`lib/merge-titles.js` moves them across).
 - `genre`, `cast`, `tags` are **JSON stored in TEXT columns**, parsed in app code.
 - `cast` is a SQL reserved word — quote it (`"cast"`) in expression positions.
 
@@ -163,6 +171,7 @@ Notes:
 | GET/POST/DELETE          | `/api/shortlists[/:id]`       | Per-person, per-context stars                |
 | GET/POST/DELETE          | `/api/collection[/:id]`       | Owned media                                  |
 | GET                      | `/api/what-to-watch/:context` | Context-filtered suggestions                 |
+| GET/POST/PATCH/DELETE    | `/api/options/...`            | Options boards: current, history, candidates |
 | GET/POST/DELETE          | `/api/family-rotation[/skip]` | Whose turn to pick                           |
 | GET                      | `/api/stats`                  | Dashboard counts                             |
 | GET/POST/DELETE          | `/api/show-status[/log]`      | Per-person TV progress                       |
@@ -184,9 +193,9 @@ main.jsx
     └── FamilyProvider (/api/config; auth gate; "can't reach server" retry)
         └── PersonProvider (localStorage)
             └── App (Router, base /movie-night)
-                ├── pages: WhatToWatch, WatchLog, Search, Lists,
+                ├── pages: WhatToWatch, Options, WatchLog, Search, Lists,
                 │          ListDetail, TitleDetail, Collection, Chat
-                ├── NavBar (5 tabs + PixelAvatar person button)
+                ├── NavBar (up to 6 tabs + PixelAvatar person button)
                 └── PersonPicker (identity modal)
 
 Shared: TitleCard, LogViewing, QuickAdd, TMDBPicker, PixelAvatar,

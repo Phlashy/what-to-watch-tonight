@@ -52,6 +52,18 @@ describe('Duplicate titles', () => {
       assert.deepEqual(remaining, [a], 'the older row survives when neither has history');
     });
 
+    it('works before the Options tables exist (migration 006 runs ahead of 009)', () => {
+      for (const table of ['option_votes', 'option_candidates', 'option_boards']) {
+        db.exec(`DROP TABLE ${table}`);
+      }
+      const { a, b } = makeDuplicatePair();
+      // Same-day viewings on both rows, so the viewing-collapse path runs too.
+      for (const id of [a, b]) {
+        db.prepare("INSERT INTO viewings (title_id, date) VALUES (?, '2026-06-24')").run(id);
+      }
+      assert.equal(mergeDuplicateTitles(db).titlesRemoved, 1);
+    });
+
     it('keeps whichever row carries the viewings, not simply the older one', () => {
       const { a, b } = makeDuplicatePair();
       db.prepare("INSERT INTO viewings (title_id, date) VALUES (?, '2026-06-24')").run(b);
@@ -324,6 +336,7 @@ describe('Duplicate titles', () => {
         shortlists: 1,
         collection: 1,
         showStatus: 1,
+        optionBoards: 0,
       });
       assert.equal(db.prepare('SELECT COUNT(*) AS c FROM titles WHERE id = ?').get(id).c, 0);
       for (const table of ['viewings', 'list_items', 'shortlists', 'collection', 'show_status']) {

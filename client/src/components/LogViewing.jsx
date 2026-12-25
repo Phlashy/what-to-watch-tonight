@@ -17,6 +17,7 @@ export default function LogViewing({
   titleId,
   titleName,
   defaultMovieNight = false,
+  defaultPeople = [], // who to pre-tick; friends outside the family config are fine
   onClose,
   onSaved,
 }) {
@@ -30,11 +31,11 @@ export default function LogViewing({
     rating: '',
     notes: '',
     tags: defaultMovieNight ? ['family_movie_night'] : [],
-    // Pre-select current person if they're a known family member
-    people:
-      currentPerson && PEOPLE.includes(currentPerson)
-        ? [{ person: currentPerson, role: 'chooser' }]
-        : [],
+    // Pre-select the crew we were given, else the current person if they're known
+    people: (defaultPeople.length
+      ? defaultPeople
+      : [currentPerson].filter((p) => PEOPLE.includes(p))
+    ).map((person) => ({ person, role: 'chooser' })),
   }));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -137,7 +138,7 @@ export default function LogViewing({
     setSaving(true);
     setSaveError('');
     try {
-      await api('/api/viewings', {
+      const res = await api('/api/viewings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -155,7 +156,7 @@ export default function LogViewing({
           picked_by: pickedBy.length > 0 ? pickedBy.join(',') : currentPerson || null,
         }),
       });
-      onSaved?.();
+      onSaved?.(await res.json());
       onClose();
     } catch (e) {
       // api() throws on non-OK; without this the modal just stopped spinning and
@@ -414,7 +415,7 @@ export default function LogViewing({
           <div className="mb-4">
             <label className="text-xs text-slate-400 font-medium mb-1 block">Who watched</label>
             <div className="flex flex-wrap gap-2">
-              {PEOPLE.map((p) => (
+              {[...new Set([...PEOPLE, ...defaultPeople])].map((p) => (
                 <button
                   key={p}
                   onClick={() => togglePerson(p)}

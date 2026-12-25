@@ -3,6 +3,7 @@ import NavBar from './components/NavBar';
 import PersonPicker from './components/PersonPicker';
 import ScrollManager from './components/ScrollManager';
 import WhatToWatch from './pages/WhatToWatch';
+import Options from './pages/Options';
 import WatchLog from './pages/WatchLog';
 import Search from './pages/Search';
 import Lists from './pages/Lists';
@@ -19,6 +20,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-950 text-slate-100">
         <Routes>
           <Route path="/" element={<WhatToWatch />} />
+          <Route path="/options" element={<Options />} />
           <Route path="/log" element={<WatchLog />} />
           <Route path="/search" element={<Search />} />
           <Route path="/lists" element={<Lists />} />

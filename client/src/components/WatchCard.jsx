@@ -4,8 +4,10 @@ import { CSS } from '@dnd-kit/utilities';
 import { useFamily } from '../context/FamilyContext';
 import { parseJSON } from '../utils';
 import { useFromState } from '../lib/useFromState';
+import { myProviders } from '../lib/providers';
 import ShortlistButton from './ShortlistButton';
 import CertificateBadge from './CertificateBadge';
+import ProviderIcons from './ProviderIcons';
 
 /**
  * A single title card on the Tonight page: poster + metadata, an overlaid
@@ -39,13 +41,7 @@ export default function WatchCard({
   const genres = parseJSON(item.genre);
   const shortlistedBy = shortlistMap[item.id] || [];
   // Cached streaming provider icons (only show user's services)
-  const myProviders = (() => {
-    const wp = parseJSON(item.watch_providers, null);
-    if (!wp) return [];
-    const all = [...(wp.flatrate || []), ...(wp.free || []), ...(wp.ads || [])];
-    const unique = [...new Map(all.map((p) => [p.provider_id, p])).values()];
-    return unique.filter((p) => MY_SERVICE_IDS.has(p.provider_id));
-  })();
+  const providers = myProviders(item.watch_providers, MY_SERVICE_IDS);
   // Collection / owned status
   const isOwned = (() => {
     const entries = parseJSON(item.collection_entries);
@@ -120,21 +116,8 @@ export default function WatchCard({
                 Owned
               </span>
             )}
-            {myProviders.length > 0 && (
-              <div className="flex gap-1 items-center">
-                {myProviders.map((p) => (
-                  <img
-                    key={p.provider_id}
-                    src={`https://image.tmdb.org/t/p/w45${p.logo_path}`}
-                    alt={p.provider_name}
-                    title={p.provider_name}
-                    className="w-4 h-4 rounded-sm"
-                    loading="lazy"
-                  />
-                ))}
-              </div>
-            )}
-            {item.streaming_service && myProviders.length === 0 && !isOwned && (
+            <ProviderIcons providers={providers} />
+            {item.streaming_service && providers.length === 0 && !isOwned && (
               <span className="text-xs bg-blue-900/60 text-blue-300 rounded px-1.5 py-0.5 font-medium">
                 {item.streaming_service}
               </span>

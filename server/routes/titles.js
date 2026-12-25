@@ -3,6 +3,7 @@ const { sortKey, continuedLater } = require('../lib/viewing-order');
 const router = express.Router();
 const { checkLength, LIMITS } = require('../lib/validate');
 const { mergeGroup } = require('../lib/merge-titles');
+const { detachTitle, detachViewing } = require('../lib/option-boards');
 
 // GET /api/titles - search/list titles
 router.get('/', (req, res) => {
@@ -36,7 +37,20 @@ router.get('/', (req, res) => {
     countParams.push(type);
   }
 
-  query += ' ORDER BY t.title ASC LIMIT ? OFFSET ?';
+  // Best title match first. The search also looks inside cast and synopses, so
+  // plain A–Z buried "Elf" under everything whose plot mentions "himself".
+  if (q) {
+    query += ` ORDER BY CASE
+        WHEN t.title = ? COLLATE NOCASE THEN 0
+        WHEN t.title LIKE ? THEN 1
+        WHEN t.title LIKE ? THEN 2
+        ELSE 3
+      END, t.title ASC`;
+    params.push(q, `${q}%`, `%${q}%`);
+  } else {
+    query += ' ORDER BY t.title ASC';
+  }
+  query += ' LIMIT ? OFFSET ?';
   params.push(limit, offset);
 
   const titles = db.prepare(query).all(...params);
@@ -218,6 +232,7 @@ function titleFootprint(db, id) {
     shortlists: one('SELECT COUNT(*) AS c FROM shortlists WHERE title_id = ?'),
     collection: one('SELECT COUNT(*) AS c FROM collection WHERE title_id = ?'),
     showStatus: one('SELECT COUNT(*) AS c FROM show_status WHERE title_id = ?'),
+    optionBoards: one('SELECT COUNT(*) AS c FROM option_candidates WHERE title_id = ?'),
   };
 }
 
@@ -252,6 +267,10 @@ router.delete('/:id', (req, res) => {
     db.prepare(
       'DELETE FROM viewing_people WHERE viewing_id IN (SELECT id FROM viewings WHERE title_id = ?)'
     ).run(req.params.id);
+    for (const v of db.prepare('SELECT id FROM viewings WHERE title_id = ?').all(req.params.id)) {
+      detachViewing(db, v.id);
+    }
+    detachTitle(db, req.params.id);
     for (const table of ['viewings', 'list_items', 'shortlists', 'collection', 'show_status']) {
       db.prepare(`DELETE FROM ${table} WHERE title_id = ?`).run(req.params.id);
     }

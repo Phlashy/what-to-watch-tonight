@@ -4,6 +4,7 @@ import { api } from '../api';
 import QuickAdd from '../components/QuickAdd';
 import EditListModal from '../components/EditListModal';
 import SortSelect from '../components/SortSelect';
+import SearchLink from '../components/SearchLink';
 import { useOnEscape } from '../lib/a11y';
 import { usePersistedState } from '../lib/usePersistedState';
 
@@ -99,6 +100,7 @@ export default function Lists() {
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-bold">Lists</h1>
             <div className="flex items-center gap-2">
+              <SearchLink />
               <button
                 onClick={() => setShowAdd(true)}
                 className="bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full px-3 py-1.5 text-xs font-semibold flex items-center gap-1"

@@ -101,6 +101,7 @@ app.use('/api/shortlists', require('./routes/shortlists'));
 app.use('/api/collection', require('./routes/collection'));
 app.use('/api/chat', require('./routes/chat').router);
 app.use('/api/what-to-watch', require('./routes/what-to-watch'));
+app.use('/api/options', require('./routes/options'));
 app.use('/api/family-rotation', require('./routes/rotation').router);
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/show-status', require('./routes/show-status'));

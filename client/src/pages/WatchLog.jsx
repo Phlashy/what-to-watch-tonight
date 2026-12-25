@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import SearchLink from '../components/SearchLink';
 import LogViewing from '../components/LogViewing';
 import { useFamily } from '../context/FamilyContext';
 import { useFromState } from '../lib/useFromState';
@@ -303,20 +304,23 @@ export default function WatchLog() {
         <div className="px-4 pt-safe pb-3">
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-2xl font-bold">Watch Log</h1>
-            <button
-              onClick={() => setShowLog(true)}
-              className="bg-amber-500 text-black hover:bg-amber-400 rounded-full px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              Log
-            </button>
+            <div className="flex gap-2">
+              <SearchLink />
+              <button
+                onClick={() => setShowLog(true)}
+                className="bg-amber-500 text-black hover:bg-amber-400 rounded-full px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                Log
+              </button>
+            </div>
           </div>
 
           {/* Movies / Shows tab toggle */}

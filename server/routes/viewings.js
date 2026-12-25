@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { detachViewing } = require('../lib/option-boards');
 const rotationCore = require('../lib/rotation');
 const { checkLength, LIMITS } = require('../lib/validate');
 const { sortKey, continuedLater } = require('../lib/viewing-order');
@@ -238,6 +239,7 @@ router.delete('/:id', (req, res) => {
   const db = req.app.locals.db;
   const removed = db.transaction(() => {
     db.prepare('DELETE FROM viewing_people WHERE viewing_id = ?').run(req.params.id);
+    detachViewing(db, req.params.id);
     return db.prepare('DELETE FROM viewings WHERE id = ?').run(req.params.id).changes;
   })();
   if (!removed) return res.status(404).json({ error: 'Viewing not found' });

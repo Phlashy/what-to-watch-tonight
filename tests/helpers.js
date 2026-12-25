@@ -159,6 +159,7 @@ function createTestApp(db, config = TEST_CONFIG) {
   app.locals.contextListMap = contextListMap;
 
   app.use('/api/what-to-watch', require('../server/routes/what-to-watch'));
+  app.use('/api/options', require('../server/routes/options'));
   app.use('/api/viewings', require('../server/routes/viewings'));
   app.use('/api/lists', require('../server/routes/lists'));
   app.use('/api/family-rotation', require('../server/routes/rotation').router);

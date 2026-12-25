@@ -6,6 +6,7 @@ import ErrorState from '../components/ErrorState';
 import WatchCard from '../components/WatchCard';
 import WatchCardList from '../components/WatchCardList';
 import RotationBadge from '../components/RotationBadge';
+import SearchLink from '../components/SearchLink';
 import { usePerson } from '../context/PersonContext';
 import { useFamily } from '../context/FamilyContext';
 import { parseJSON } from '../utils';
@@ -212,6 +213,7 @@ export default function WhatToWatch() {
               <p className="text-xs text-slate-500">What are we watching?</p>
             </div>
             <div className="flex gap-2">
+              <SearchLink />
               <button
                 onClick={() => setShowAdd(true)}
                 className="bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full px-3 py-1.5 text-xs font-semibold flex items-center gap-1"

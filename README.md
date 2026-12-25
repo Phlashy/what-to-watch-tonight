@@ -6,6 +6,7 @@ A family movie night web app for managing watchlists, logging viewings, tracking
 
 - **Tonight** — The main decision screen. Shows what's on the watchlist for tonight's context (family night, solo, etc.) with drag-to-reorder, a Hide button, shortlist stars, and a "Pick for me" random selector
 - **Watch Log** — Browsable viewing history with per-person ratings, reviews, sorting (recent / top rated), and filters
+- **Options** — A shared board of candidates for any night: pick who's in, pull titles from anywhere, record everyone's votes on one phone, choose one, log it
 - **Search** — Find titles in the database or search TMDB to add new ones
 - **Lists** — Multiple watchlists for different contexts (family movie night, solo viewing, etc.) with priority ordering and streaming service notes
 - **Ask** — Natural language chat powered by Claude that can query your database ("Whose turn is it to pick?", "What comedies have we watched this year?", "Add Inception to the family list")

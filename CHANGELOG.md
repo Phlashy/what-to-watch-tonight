@@ -12,6 +12,21 @@ followed it — see `docs/AUDIT-OUTCOME.md` for the story and the result. Tiers
 
 ### Added
 
+- **Options: a board for "what are the options tonight?"** A new tab for picking
+  something on any night, with whoever's there. Choose who's in (friends can be
+  added by name), pull in titles from your lists, the library or TMDB without
+  adding them to a list, pick one, and log it with tonight's crew already ticked.
+  On a Friday with the whole family in, "Family movie night" is switched on for
+  you, so the rotation moves on. Past boards stay under "Recent nights". Design
+  and next phases: `docs/DESIGN-options.md`.
+- **Voting on Options.** One person records everyone's votes on one phone: tap a
+  name under an option to give their 👍, tap again to undo. Everyone gets one veto,
+  which can be moved. "Sort by votes" puts the most-liked first and vetoed last.
+  Votes only guide the choice; anything can still be picked.
+- **Search moved from the bottom bar to a 🔍 at the top** of Tonight, Options, Log
+  and Lists, to make room for Options.
+- **Searching the library puts title matches first.** It also looks inside plots
+  and cast, so "elf" used to list everything mentioning "himself" before _Elf_.
 - **"In progress" belongs to the latest viewing only.** Logging a later viewing
   of something you'd marked in progress now settles it: the title counts as
   finished unless the new viewing is marked in progress too. The earlier

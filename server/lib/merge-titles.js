@@ -13,8 +13,8 @@
  * which is what this module does.
  *
  * Merging keeps ONE row (the "canonical" one) and re-points every child row at
- * it: viewings, list_items, shortlists, collection, show_status. Four of those
- * tables have UNIQUE constraints that a blind UPDATE would violate (e.g. Weapons
+ * it: viewings, list_items, shortlists, collection, show_status, and Options
+ * boards. Five of those tables have UNIQUE constraints that a blind UPDATE would violate (e.g. Weapons
  * sat on "Cinema flicks I missed" under BOTH ids), so each is moved row by row:
  * if the canonical row already has an equivalent, the two are folded together —
  * filling in NULLs and keeping the earliest timestamp — rather than one being
@@ -43,6 +43,16 @@ const META_COLUMNS = [
   'metacritic_score',
   'ratings_updated_at',
 ];
+
+/**
+ * Migration 006 runs this module on databases that don't have the Options tables
+ * yet (they arrive in 009), so they can't be assumed to exist.
+ */
+function hasOptionBoards(db) {
+  return !!db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'option_boards'")
+    .get();
+}
 
 /** Take `b`'s value only where `a` has none. */
 function coalesce(a, b) {
@@ -161,6 +171,12 @@ function absorbViewing(db, keepId, dropId) {
   }
 
   db.prepare('DELETE FROM viewing_people WHERE viewing_id = ?').run(dropId);
+  if (hasOptionBoards(db)) {
+    db.prepare('UPDATE option_boards SET watched_viewing_id = ? WHERE watched_viewing_id = ?').run(
+      keepId,
+      dropId
+    );
+  }
   db.prepare('DELETE FROM viewings WHERE id = ?').run(dropId);
 }
 
@@ -290,6 +306,29 @@ function foldShowStatus(db, keep, drop) {
   );
 }
 
+function foldOptionCandidate(db, keep, drop) {
+  db.prepare('UPDATE option_candidates SET added_by = ?, source = ?, note = ? WHERE id = ?').run(
+    coalesce(keep.added_by, drop.added_by),
+    coalesce(keep.source, drop.source),
+    coalesce(keep.note, drop.note),
+    keep.id
+  );
+  db.prepare('UPDATE option_votes SET candidate_id = ? WHERE candidate_id = ?').run(
+    keep.id,
+    drop.id
+  );
+  // Someone may have voted on both copies. They get one vote on what's left: their
+  // veto if they used it here, otherwise a single approval.
+  db.prepare(
+    `DELETE FROM option_votes
+      WHERE candidate_id = ? AND kind = 'approve'
+        AND EXISTS (SELECT 1 FROM option_votes o
+                     WHERE o.candidate_id = option_votes.candidate_id
+                       AND o.person = option_votes.person
+                       AND (o.kind = 'veto' OR (o.kind = 'approve' AND o.id < option_votes.id)))`
+  ).run(keep.id);
+}
+
 /** A star is a star — the duplicate carries nothing worth folding in. */
 function foldShortlist() {}
 
@@ -343,6 +382,23 @@ function mergeGroup(db, ids, forcedCanonicalId = null) {
     canonicalId,
     otherIds
   );
+
+  if (hasOptionBoards(db)) {
+    mergeChildTable(
+      db,
+      'option_candidates',
+      ['board_id'],
+      foldOptionCandidate,
+      canonicalId,
+      otherIds
+    );
+    for (const id of otherIds) {
+      db.prepare('UPDATE option_boards SET decided_title_id = ? WHERE decided_title_id = ?').run(
+        canonicalId,
+        id
+      );
+    }
+  }
 
   for (const id of otherIds) db.prepare('DELETE FROM titles WHERE id = ?').run(id);
 

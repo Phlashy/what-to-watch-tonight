@@ -70,6 +70,19 @@ describe('Titles API', () => {
       assert.equal(typeof res.body.total, 'number');
     });
 
+    it('puts title matches ahead of titles that only mention the word in their plot', async () => {
+      const add = db.prepare('INSERT INTO titles (title, synopsis) VALUES (?, ?)');
+      add.run('A Quiet Man', 'He finds himself alone.'); // "himself" contains "elf"
+      add.run('Buddy the Elf', null);
+      add.run('Elf', null);
+      add.run('Elfquest', null);
+      const res = await request(app).get('/api/titles?q=elf&limit=4');
+      assert.deepEqual(
+        res.body.titles.map((t) => t.title),
+        ['Elf', 'Elfquest', 'Buddy the Elf', 'A Quiet Man']
+      );
+    });
+
     it('searches by director', async () => {
       const res = await request(app).get('/api/titles?q=Miyazaki');
       assert.ok(res.body.titles.some((t) => t.title === 'Spirited Away'));

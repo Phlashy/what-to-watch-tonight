@@ -24,6 +24,25 @@ const tabs = [
     ),
   },
   {
+    to: '/options',
+    label: 'Options',
+    icon: (active) => (
+      <svg
+        className={`w-6 h-6 ${active ? 'text-amber-400' : 'text-slate-400'}`}
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={1.8}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8l-.5 10a2 2 0 002 2h11a2 2 0 002-2L19 8M9 12h6"
+        />
+      </svg>
+    ),
+  },
+  {
     to: '/log',
     label: 'Log',
     icon: (active) => (
@@ -38,25 +57,6 @@ const tabs = [
           strokeLinecap="round"
           strokeLinejoin="round"
           d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-  },
-  {
-    to: '/search',
-    label: 'Search',
-    icon: (active) => (
-      <svg
-        className={`w-6 h-6 ${active ? 'text-amber-400' : 'text-slate-400'}`}
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={1.8}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
         />
       </svg>
     ),
