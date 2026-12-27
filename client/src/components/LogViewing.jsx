@@ -16,7 +16,9 @@ function todayLocal() {
 export default function LogViewing({
   titleId,
   titleName,
+  initialQuery = '', // start the title search with this typed in (no title chosen yet)
   defaultMovieNight = false,
+  defaultTags = [], // tags to pre-tick (e.g. 'cinema' when logging from a cinema listing)
   defaultPeople = [], // who to pre-tick; friends outside the family config are fine
   onClose,
   onSaved,
@@ -30,7 +32,7 @@ export default function LogViewing({
     date_precision: 'day',
     rating: '',
     notes: '',
-    tags: defaultMovieNight ? ['family_movie_night'] : [],
+    tags: [...(defaultMovieNight ? ['family_movie_night'] : []), ...defaultTags],
     // Pre-select the crew we were given, else the current person if they're known
     people: (defaultPeople.length
       ? defaultPeople
@@ -40,7 +42,7 @@ export default function LogViewing({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [customTag, setCustomTag] = useState('');
-  const [searchQuery, setSearchQuery] = useState(titleName || '');
+  const [searchQuery, setSearchQuery] = useState(initialQuery || titleName || '');
   const [searchResults, setSearchResults] = useState([]);
   const [tmdbResults, setTmdbResults] = useState([]);
   const [creatingTitle, setCreatingTitle] = useState(false);

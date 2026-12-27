@@ -411,6 +411,26 @@ describe('showtimes: storing and serving', () => {
     assert.equal(after.body.sources[3].name, 'Fifth Avenue Cinemas');
   });
 
+  it('gives the same film at two cinemas one shared key, so the page can list it once', async () => {
+    await showtimes.refreshAll(db, {
+      today: TODAY,
+      sources: [
+        fakeSource('rio', [film('a', 'Werwulf', [['2099-01-01', '19:00']])]),
+        fakeSource('viff', [
+          film('b', 'WERWULF (35mm)', [['2099-01-01', '21:00']]),
+          film('c', 'Elsinore', [['2099-01-01', '18:00']]),
+        ]),
+      ],
+    });
+    const res = await request(app).get('/api/showtimes');
+    const key = (title) => res.body.films.find((f) => f.title === title).group_key;
+    assert.ok(key('Werwulf'));
+    assert.equal(key('Werwulf'), key('WERWULF (35mm)'));
+    assert.notEqual(key('Werwulf'), key('Elsinore'));
+    // tmdb_id is sent too (null when unmatched) so the page can log a viewing
+    assert.ok(res.body.films.every((f) => 'tmdb_id' in f));
+  });
+
   it('only switches the tab on once the fetch job has run', async () => {
     assert.equal(showtimes.isEnabled(db), false);
     await showtimes.refreshAll(db, {

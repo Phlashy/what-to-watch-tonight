@@ -254,7 +254,11 @@ function listShowtimes(db, { from, to } = {}) {
         .map((f) => ({
           id: f.id,
           source: f.source,
+          // The same film at two cinemas is two rows here; this key is what the
+          // page uses to show it once. TMDB match first, else the tidied title.
+          group_key: f.tmdb_id ? `tmdb:${f.tmdb_id}` : `title:${normalizeTitle(f.title)}`,
           title: f.title,
+          tmdb_id: f.tmdb_id || null,
           url: f.url,
           director: f.director || f.library_director || null,
           runtime_minutes: f.runtime_minutes || f.library_runtime || null,
