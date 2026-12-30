@@ -8,6 +8,8 @@ import { useFromState } from '../lib/useFromState';
 import { useOnEscape } from '../lib/a11y';
 import { isFamilyMovieNight } from '../lib/movieNight';
 import { myProviders } from '../lib/providers';
+import { usePersistedState } from '../lib/usePersistedState';
+import { TITLE_SORTS, sortTitles } from '../lib/sortTitles';
 import { applyVote, inOrder, rankByVotes, vetoedBy, voteOf } from '../lib/votes';
 import PixelAvatar from '../components/PixelAvatar';
 import CertificateBadge from '../components/CertificateBadge';
@@ -16,11 +18,14 @@ import LogViewing from '../components/LogViewing';
 import ErrorState from '../components/ErrorState';
 import ProviderIcons from '../components/ProviderIcons';
 import SearchLink from '../components/SearchLink';
+import SortSelect from '../components/SortSelect';
 import { useConfirm } from '../components/ConfirmDialog';
 
 // Switching between the start screen and a board swaps the page's content without
 // changing the URL, so the browser would otherwise keep the old scroll position.
 const toTop = () => window.scrollTo(0, 0);
+
+const SORT_OPTIONS = [{ value: 'votes', label: 'Most votes' }, ...TITLE_SORTS];
 
 /**
  * "Options" — the ad-hoc "what are the options tonight?" board.
@@ -97,12 +102,12 @@ export default function Options() {
     return result;
   }
 
-  const startBoard = (participants, seedList) =>
+  const startBoard = (participants, seedLists) =>
     attempt(async () => {
       const data = await send('POST', '', {
         created_by: currentPerson || null,
         participants,
-        seed_list: seedList || null,
+        seed_lists: seedLists,
       });
       setBoard(data.board);
       setStartingNew(false);
@@ -187,10 +192,21 @@ export default function Options() {
     );
   }
 
+  const choosing = !board || startingNew;
   return (
-    <Shell>
-      {!board || startingNew ? (
+    <Shell
+      onStartOver={
+        choosing
+          ? null
+          : () => {
+              setStartingNew(true);
+              toTop();
+            }
+      }
+    >
+      {choosing ? (
         <StartScreen
+          previousCrew={board?.participants}
           onStart={startBoard}
           history={history}
           onBack={board ? () => setStartingNew(false) : null}
@@ -207,10 +223,6 @@ export default function Options() {
           history={history}
           onLog={() => setShowLog(true)}
           onEditCrew={() => setEditingCrew(true)}
-          onNewBoard={() => {
-            setStartingNew(true);
-            toTop();
-          }}
         />
       )}
 
@@ -245,7 +257,7 @@ export default function Options() {
   );
 }
 
-function Shell({ children }) {
+function Shell({ children, onStartOver }) {
   return (
     <div className="pb-safe min-h-screen">
       <div className="bg-slate-950 sticky top-0 z-10 border-b border-slate-800/50">
@@ -255,7 +267,17 @@ function Shell({ children }) {
               <h1 className="text-2xl font-bold text-white">Options</h1>
               <p className="text-xs text-slate-500">What are we watching?</p>
             </div>
-            <SearchLink />
+            <div className="flex items-center gap-2">
+              {onStartOver && (
+                <button
+                  onClick={onStartOver}
+                  className="bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
+                >
+                  Start over
+                </button>
+              )}
+              <SearchLink />
+            </div>
           </div>
         </div>
       </div>
@@ -266,11 +288,12 @@ function Shell({ children }) {
 
 /* ---- Empty state: start a board -------------------------------------- */
 
-function StartScreen({ onStart, history, onBack }) {
+function StartScreen({ onStart, history, onBack, previousCrew }) {
   const { memberNames, guests } = useFamily();
   const { currentPerson } = usePerson();
-  const [crew, setCrew] = useState(() => (currentPerson ? [currentPerson] : []));
-  const [seed, setSeed] = useState('');
+  // Starting over usually means new options for the same people.
+  const [crew, setCrew] = useState(() => previousCrew ?? (currentPerson ? [currentPerson] : []));
+  const [seeds, setSeeds] = useState([]); // list names, in the order they were tapped
   const [lists, setLists] = useState([]);
   const [starting, setStarting] = useState(false);
 
@@ -284,7 +307,7 @@ function StartScreen({ onStart, history, onBack }) {
   async function go() {
     setStarting(true);
     try {
-      await onStart(crew, seed);
+      await onStart(crew, seeds);
     } finally {
       setStarting(false);
     }
@@ -311,19 +334,30 @@ function StartScreen({ onStart, history, onBack }) {
 
       <div className="mt-5">
         <label className="text-xs text-slate-400 font-medium mb-2 block uppercase tracking-wider">
-          Start from a list <span className="text-slate-600 normal-case">(optional)</span>
+          Start from your lists{' '}
+          <span className="text-slate-600 normal-case">(optional, pick as many as you like)</span>
         </label>
         <div className="flex flex-wrap gap-2">
-          <Chip active={!seed} onClick={() => setSeed('')} label="Blank" />
+          <Chip active={!seeds.length} onClick={() => setSeeds([])} label="Blank" />
           {lists.map((l) => (
             <Chip
               key={l.name}
-              active={seed === l.name}
-              onClick={() => setSeed(seed === l.name ? '' : l.name)}
+              active={seeds.includes(l.name)}
+              onClick={() =>
+                setSeeds((names) =>
+                  names.includes(l.name) ? names.filter((n) => n !== l.name) : [...names, l.name]
+                )
+              }
               label={`${l.display_name} (${l.item_count})`}
             />
           ))}
         </div>
+        {seeds.length > 1 && (
+          <p className="text-xs text-slate-500 mt-2">
+            Up to {lists.reduce((n, l) => n + (seeds.includes(l.name) ? l.item_count : 0), 0)}{' '}
+            titles. Anything on more than one list is added once.
+          </p>
+        )}
       </div>
 
       <button
@@ -364,15 +398,22 @@ function ActiveBoard({
   onClearWinner,
   onLog,
   onEditCrew,
-  onNewBoard,
   history,
 }) {
-  // Sorted by votes when the board opens, then held still: if cards moved on every
-  // tap, the next tap would land on the wrong one. "Sort by votes" re-sorts them.
+  const [sort, setSort] = usePersistedState('wtw-sort-options', 'votes');
+  // "Most votes" sorts when the board opens, then holds still: if cards moved on every
+  // tap, the next tap would land on the wrong one. "Update order" re-sorts them.
   const byVotes = (candidates) => rankByVotes(candidates).map((c) => c.id);
   const [order, setOrder] = useState(() => byVotes(board.candidates));
-  const candidates = inOrder(board.candidates, order);
-  const needsSort = byVotes(candidates).some((id, i) => id !== candidates[i].id);
+  const sortingByVotes = sort === 'votes';
+  const candidates = sortingByVotes
+    ? inOrder(board.candidates, order)
+    : sortTitles(board.candidates, sort);
+  const needsSort = sortingByVotes && byVotes(candidates).some((id, i) => id !== candidates[i].id);
+  function changeSort(value) {
+    if (value === 'votes') setOrder(byVotes(board.candidates));
+    setSort(value);
+  }
   const winner = board.decided_title_id
     ? board.candidates.find((c) => c.title_id === board.decided_title_id)
     : null;
@@ -425,14 +466,6 @@ function ActiveBoard({
           {winner ? 'All options' : 'The options'} ·{' '}
           <span className="text-slate-500">{board.candidates.length}</span>
         </h2>
-        {needsSort && (
-          <button
-            onClick={() => setOrder(byVotes(candidates))}
-            className="text-xs text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 font-medium rounded-full px-3 py-1 mr-3 transition-colors"
-          >
-            Sort by votes
-          </button>
-        )}
         <button
           onClick={onAdd}
           className="text-xs text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1"
@@ -443,6 +476,25 @@ function ActiveBoard({
           Add
         </button>
       </div>
+
+      {candidates.length > 1 && (
+        <div className="flex items-center gap-2 mb-2">
+          <SortSelect
+            value={sort}
+            onChange={changeSort}
+            options={SORT_OPTIONS}
+            label="Sort options"
+          />
+          {needsSort && (
+            <button
+              onClick={() => setOrder(byVotes(candidates))}
+              className="text-xs text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 font-medium rounded-full px-3 py-1.5 transition-colors"
+            >
+              Update order
+            </button>
+          )}
+        </div>
+      )}
 
       {candidates.length > 0 && (
         <p className="text-xs text-slate-500 mb-2">
@@ -483,14 +535,6 @@ function ActiveBoard({
           ))}
         </div>
       )}
-
-      {/* Footer: start a fresh board */}
-      <button
-        onClick={onNewBoard}
-        className="w-full mt-6 text-sm text-slate-500 hover:text-slate-300 py-2 transition-colors"
-      >
-        Start a fresh board
-      </button>
 
       <HistoryList history={history} />
     </div>

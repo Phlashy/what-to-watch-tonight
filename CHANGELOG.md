@@ -21,8 +21,14 @@ followed it — see `docs/AUDIT-OUTCOME.md` for the story and the result. Tiers
   and next phases: `docs/DESIGN-options.md`.
 - **Voting on Options.** One person records everyone's votes on one phone: tap a
   name under an option to give their 👍, tap again to undo. Everyone gets one veto,
-  which can be moved. "Sort by votes" puts the most-liked first and vetoed last.
+  which can be moved. Sorted by votes, the most-liked come first and vetoed last.
   Votes only guide the choice; anything can still be picked.
+- **Add to Options from anywhere.** A title's page has an "Add to tonight's Options"
+  button, and cards in lists, Tonight, search and the collection have a small Options
+  icon. Tap again to take it off. With no board open, it starts one.
+- **Options boards can start from several lists** (shared titles go on once) and be
+  sorted by votes, unwatched first, title, year, rating or recently added. "Start
+  over" is now in the header, always on screen, and keeps who's in.
 - **Search moved from the bottom bar to a 🔍 at the top** of Tonight, Options, Log
   and Lists, to make room for Options.
 - **Searching the library puts title matches first.** It also looks inside plots

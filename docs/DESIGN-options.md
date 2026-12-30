@@ -207,10 +207,19 @@ Tonight keeps its current job (browse standing lists by context). Options is the
   - It lives on the cards, not in a separate step. Everyone who's in has a name button under
     each option: tap for 👍, tap again to undo. **Veto** asks who; using a veto again moves it.
   - Cards are sorted by votes when the board opens, then hold still so the next tap doesn't
-    land on the wrong one. **Sort by votes** appears when the order is out of date.
+    land on the wrong one. **Update order** appears when the order is out of date.
   - Votes never pick the winner, and a vetoed option can still be picked.
   - Only people who are in count. Someone taken off the crew gets their votes back if re-added.
   - Code: `PUT /api/options/:id/votes`, `client/src/lib/votes.js`, `tests/votes.test.js`.
+- **After a few nights' use. ✅ BUILT 2026-12-29.**
+  - **Add from anywhere:** `OptionsButton` on the title page and on cards in lists, Tonight,
+    search and the collection. `OptionsContext` knows what's on the live board, from the small
+    `GET /current/titles`, asked for on each page change. It re-checks before every change,
+    since another phone may have started a new board. With no board open, adding starts one.
+  - **Several lists at once:** `seed_lists` on `POST /api/options`.
+  - **Sort menu**, shared with the list pages (`client/src/lib/sortTitles.js`). "Recently
+    added" means added to your lists, not to the board.
+  - **Start over** moved from the bottom of the board to the header, and keeps the crew.
 - **Phase 2 — Ask about these options.** Wire candidates into the chat as context + suggested
   questions. (Small, high value.)
 - **Phase 3 — head-to-head bracket.** Waiting until voting has been used for a while.

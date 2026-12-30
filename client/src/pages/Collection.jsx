@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import OptionsButton from '../components/OptionsButton';
 import SortSelect from '../components/SortSelect';
 import { usePersistedState } from '../lib/usePersistedState';
 import { useFromState } from '../lib/useFromState';
@@ -118,76 +119,76 @@ export default function Collection() {
         ) : (
           <div className="space-y-2">
             {filtered.map((item) => (
-              <Link
-                key={item.id}
-                to={`/title/${item.title_id}`}
-                state={fromState}
-                className="block"
-              >
-                <div className="flex gap-3 bg-slate-800 rounded-xl p-3 active:bg-slate-700 transition-colors">
-                  <div className="flex-shrink-0">
-                    {item.poster_url ? (
-                      <img
-                        src={item.poster_url}
-                        alt={item.title}
-                        className="w-12 h-[4.5rem] object-cover rounded-lg"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-12 h-[4.5rem] bg-slate-700 rounded-lg flex items-center justify-center text-slate-500 text-xs font-bold">
-                        {item.title
-                          .split(' ')
-                          .slice(0, 2)
-                          .map((w) => w[0])
-                          .join('')}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-100 leading-tight">{item.title}</h3>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-400">
-                      {item.year && <span>{item.year}</span>}
-                      {item.type && (
-                        <>
-                          <span>·</span>
-                          <span className="capitalize">{item.type}</span>
-                        </>
+              <div key={item.id} className="relative">
+                <Link to={`/title/${item.title_id}`} state={fromState} className="block">
+                  <div className="flex gap-3 bg-slate-800 rounded-xl p-3 pr-12 active:bg-slate-700 transition-colors">
+                    <div className="flex-shrink-0">
+                      {item.poster_url ? (
+                        <img
+                          src={item.poster_url}
+                          alt={item.title}
+                          className="w-12 h-[4.5rem] object-cover rounded-lg"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-12 h-[4.5rem] bg-slate-700 rounded-lg flex items-center justify-center text-slate-500 text-xs font-bold">
+                          {item.title
+                            .split(' ')
+                            .slice(0, 2)
+                            .map((w) => w[0])
+                            .join('')}
+                        </div>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <span className="text-xs bg-slate-700 text-slate-300 rounded px-1.5 py-0.5 flex items-center gap-1">
-                        <svg
-                          className="w-3 h-3 text-slate-500"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={1.8}
-                        >
-                          {item.format === 'digital' ? (
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
-                            />
-                          ) : (
-                            <>
-                              <circle cx="12" cy="12" r="9" />
-                              <circle cx="12" cy="12" r="3" />
-                            </>
-                          )}
-                        </svg>
-                        {FORMAT_LABELS[item.format]}
-                        {item.format === 'digital' && item.platform && (
-                          <span className="text-slate-500">· {item.platform}</span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-slate-100 leading-tight">{item.title}</h3>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-400">
+                        {item.year && <span>{item.year}</span>}
+                        {item.type && (
+                          <>
+                            <span>·</span>
+                            <span className="capitalize">{item.type}</span>
+                          </>
                         )}
-                      </span>
-                      {item.notes && (
-                        <span className="text-xs text-slate-500 truncate">{item.notes}</span>
-                      )}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <span className="text-xs bg-slate-700 text-slate-300 rounded px-1.5 py-0.5 flex items-center gap-1">
+                          <svg
+                            className="w-3 h-3 text-slate-500"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={1.8}
+                          >
+                            {item.format === 'digital' ? (
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+                              />
+                            ) : (
+                              <>
+                                <circle cx="12" cy="12" r="9" />
+                                <circle cx="12" cy="12" r="3" />
+                              </>
+                            )}
+                          </svg>
+                          {FORMAT_LABELS[item.format]}
+                          {item.format === 'digital' && item.platform && (
+                            <span className="text-slate-500">· {item.platform}</span>
+                          )}
+                        </span>
+                        {item.notes && (
+                          <span className="text-xs text-slate-500 truncate">{item.notes}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
+                </Link>
+                <div className="absolute top-1/2 -translate-y-1/2 right-2">
+                  <OptionsButton titleId={item.title_id} name={item.title} />
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         )}

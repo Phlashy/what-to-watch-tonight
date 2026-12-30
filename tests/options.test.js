@@ -23,6 +23,35 @@ describe('Options API', () => {
     });
   });
 
+  describe('GET /api/options/current/titles', () => {
+    const summary = async () => (await request(app).get('/api/options/current/titles')).body.board;
+
+    it('is null with no live board', async () => {
+      assert.equal(await summary(), null);
+    });
+
+    it('lists what is on the board, with vote counts and the pick', async () => {
+      const { id } = (
+        await request(app)
+          .post('/api/options')
+          .send({ participants: ['Gordon'] })
+      ).body.board;
+      const title_id = ids.titles.princessBride;
+      const candidate_id = (
+        await request(app).post(`/api/options/${id}/candidates`).send({ title_id })
+      ).body.id;
+      await request(app)
+        .put(`/api/options/${id}/votes`)
+        .send({ candidate_id, person: 'Gordon', vote: 'approve' });
+      await request(app).post(`/api/options/${id}/decide`).send({ title_id });
+      assert.deepEqual(await summary(), {
+        id,
+        decided_title_id: title_id,
+        titles: [{ candidate_id, title_id, votes: 1 }],
+      });
+    });
+  });
+
   describe('POST /api/options', () => {
     it('starts a board with participants and no candidates', async () => {
       const res = await request(app)
@@ -57,6 +86,46 @@ describe('Options API', () => {
     it('a seeded candidate keeps whoever added it to the list', async () => {
       const res = await request(app).post('/api/options').send({ seed_list: 'solo_gordon' });
       assert.equal(res.body.board.candidates[0].added_by, 'Gordon');
+    });
+
+    it('seeds from several lists, in order, adding a shared title once', async () => {
+      const listId = (name) => db.prepare('SELECT id FROM lists WHERE name = ?').get(name).id;
+      db.prepare('INSERT OR IGNORE INTO list_items (list_id, title_id) VALUES (?, ?)').run(
+        listId('solo_gordon'),
+        ids.titles.princessBride
+      );
+      const seed = async (...seed_lists) =>
+        (await request(app).post('/api/options').send({ seed_lists })).body.board.candidates;
+      const solo = await seed('solo_gordon');
+      const family = await seed('family_to_watch');
+      const both = await seed('solo_gordon', 'family_to_watch');
+
+      const titles = (candidates) => candidates.map((c) => c.title_id);
+      assert.deepEqual(titles(both), [...new Set([...titles(solo), ...titles(family)])]);
+      assert.ok(both.length < solo.length + family.length, 'the lists share a title');
+    });
+
+    it('rejects an unknown list among several, starting nothing', async () => {
+      const res = await request(app)
+        .post('/api/options')
+        .send({ seed_lists: ['family_to_watch', 'nope'] });
+      assert.equal(res.status, 400);
+      assert.equal(db.prepare('SELECT COUNT(*) AS c FROM option_boards').get().c, 0);
+      const notAList = await request(app).post('/api/options').send({ seed_lists: 'solo_gordon' });
+      assert.equal(notAList.status, 400);
+    });
+
+    it('dates an option by when it joined a list, or the board if it is on none', async () => {
+      db.prepare("UPDATE list_items SET added_at = '2026-01-02 03:04:05' WHERE title_id = ?").run(
+        ids.titles.princessBride
+      );
+      db.prepare('DELETE FROM list_items WHERE title_id = ?').run(ids.titles.asterix);
+      const { id } = (await request(app).post('/api/options').send({})).body.board;
+      const add = async (title_id) =>
+        (await request(app).post(`/api/options/${id}/candidates`).send({ title_id })).body;
+      assert.equal((await add(ids.titles.princessBride)).added_at, '2026-01-02 03:04:05');
+      const unlisted = await add(ids.titles.asterix);
+      assert.equal(unlisted.added_at, unlisted.created_at);
     });
 
     it('rejects an unknown seed list', async () => {

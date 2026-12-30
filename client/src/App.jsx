@@ -12,28 +12,31 @@ import TitleDetail from './pages/TitleDetail';
 import Collection from './pages/Collection';
 import Chat from './pages/Chat';
 import Theatres from './pages/Theatres';
+import { OptionsProvider } from './context/OptionsContext';
 
 export default function App() {
   return (
     <BrowserRouter basename="/movie-night">
       <ScrollManager />
-      <div className="min-h-screen bg-slate-950 text-slate-100">
-        <Routes>
-          <Route path="/" element={<WhatToWatch />} />
-          <Route path="/options" element={<Options />} />
-          <Route path="/log" element={<WatchLog />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/lists" element={<Lists />} />
-          <Route path="/lists/:name" element={<ListDetail />} />
-          <Route path="/title/:id" element={<TitleDetail />} />
-          <Route path="/collection" element={<Collection />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/theatres" element={<Theatres />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-        <NavBar />
-        <PersonPicker />
-      </div>
+      <OptionsProvider>
+        <div className="min-h-screen bg-slate-950 text-slate-100">
+          <Routes>
+            <Route path="/" element={<WhatToWatch />} />
+            <Route path="/options" element={<Options />} />
+            <Route path="/log" element={<WatchLog />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/lists" element={<Lists />} />
+            <Route path="/lists/:name" element={<ListDetail />} />
+            <Route path="/title/:id" element={<TitleDetail />} />
+            <Route path="/collection" element={<Collection />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/theatres" element={<Theatres />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <NavBar />
+          <PersonPicker />
+        </div>
+      </OptionsProvider>
     </BrowserRouter>
   );
 }

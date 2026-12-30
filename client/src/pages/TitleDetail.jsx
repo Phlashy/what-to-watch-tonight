@@ -9,6 +9,7 @@ import EditableTitle from '../components/EditableTitle';
 import AddToListSheet from '../components/AddToListSheet';
 import AddToCollectionForm from '../components/AddToCollectionForm';
 import CertificateBadge from '../components/CertificateBadge';
+import OptionsButton from '../components/OptionsButton';
 import { usePerson } from '../context/PersonContext';
 import { useFamily } from '../context/FamilyContext';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -394,6 +395,8 @@ export default function TitleDetail() {
 
       {/* Content */}
       <div className={`px-4 ${title.poster_url ? 'mt-4' : 'mt-0'} space-y-4`}>
+        <OptionsButton titleId={title.id} name={title.title} wide />
+
         {genres.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {genres.map((g) => (

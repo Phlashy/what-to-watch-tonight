@@ -33,6 +33,10 @@ function candidatesForBoard(db, boardId) {
       oc.created_at,
       t.title, t.year, t.director, t.genre, t.runtime_minutes, t.poster_url,
       t.synopsis, t.type, t.cast, t.tmdb_id, t.content_rating, t.rt_score, t.watch_providers,
+      -- When it joined your lists, not this board: a board started from a list gets
+      -- everything at once, which would leave "Recently added" nothing to sort by.
+      COALESCE((SELECT MAX(li.added_at) FROM list_items li WHERE li.title_id = t.id),
+               oc.created_at) as added_at,
       (SELECT MAX(v.date) FROM viewings v WHERE v.title_id = t.id) as last_watched,
       (SELECT COUNT(*) FROM viewings v WHERE v.title_id = t.id) as view_count,
       (SELECT ROUND(AVG(r), 1) FROM (
@@ -118,6 +122,22 @@ router.get('/current', (req, res) => {
   res.json({ board: boardWithCandidates(db, currentBoard(db)) });
 });
 
+// GET /api/options/current/titles — just what's on the live board, or null. Small
+// enough to ask for on every page, so any title can show whether it's an option.
+router.get('/current/titles', (req, res) => {
+  const db = req.app.locals.db;
+  const board = currentBoard(db);
+  if (!board) return res.json({ board: null });
+  const titles = db
+    .prepare(
+      `SELECT oc.id as candidate_id, oc.title_id,
+         (SELECT COUNT(*) FROM option_votes v WHERE v.candidate_id = oc.id) as votes
+       FROM option_candidates oc WHERE oc.board_id = ?`
+    )
+    .all(board.id);
+  res.json({ board: { id: board.id, decided_title_id: board.decided_title_id, titles } });
+});
+
 // GET /api/options/history — past boards, newest first (excludes the current one).
 router.get('/history', (req, res) => {
   const db = req.app.locals.db;
@@ -146,10 +166,13 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /api/options — start a new board. Abandons any undecided open board first.
-// Body: { created_by?, participants?: [], title?, seed_list?: '<list name>' }
+// Body: { created_by?, participants?: [], title?, seed_lists?: ['<list name>', ...] }
+// (seed_list, a single name, still works for a phone with the older page open.)
 router.post('/', (req, res) => {
   const db = req.app.locals.db;
   const { created_by, title, seed_list } = req.body;
+  const seedLists = req.body.seed_lists ?? (seed_list ? [seed_list] : []);
+  if (!Array.isArray(seedLists)) throw new ValidationError('seed_lists must be an array');
   const participants = parseParticipants(req.body.participants);
   checkLength(title, LIMITS.name, 'Board title');
   checkLength(created_by, LIMITS.shortText, 'Created by');
@@ -169,22 +192,23 @@ router.post('/', (req, res) => {
       .run(title || null, created_by || null, JSON.stringify(participants));
     const boardId = insert.lastInsertRowid;
 
-    // Optional: seed candidates from a standing list (deduped, keeps list order).
-    if (seed_list) {
-      const list = db.prepare('SELECT id FROM lists WHERE name = ?').get(seed_list);
-      if (!list) throw new ValidationError(`Unknown seed list: ${seed_list}`);
+    // Optional: seed candidates from standing lists, in the order given and keeping each
+    // list's own order. A title on more than one of them goes on once.
+    const addCandidate = db.prepare(
+      `INSERT OR IGNORE INTO option_candidates (board_id, title_id, added_by, source, position)
+       VALUES (?, ?, ?, ?, ?)`
+    );
+    let position = 0;
+    for (const name of seedLists) {
+      const list = db.prepare('SELECT id FROM lists WHERE name = ?').get(String(name));
+      if (!list) throw new ValidationError(`Unknown seed list: ${name}`);
       const items = db
         .prepare(
           'SELECT title_id, added_by FROM list_items WHERE list_id = ? ORDER BY priority ASC, added_at ASC'
         )
         .all(list.id);
-      const addCandidate = db.prepare(
-        `INSERT OR IGNORE INTO option_candidates (board_id, title_id, added_by, source, position)
-         VALUES (?, ?, ?, ?, ?)`
-      );
-      items.forEach((it, i) =>
-        addCandidate.run(boardId, it.title_id, it.added_by, `list:${seed_list}`, i + 1)
-      );
+      for (const it of items)
+        addCandidate.run(boardId, it.title_id, it.added_by, `list:${name}`, ++position);
     }
 
     return boardId;

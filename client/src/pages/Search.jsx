@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { addTitleFromTmdb } from '../lib/tmdb';
 import { useFromState } from '../lib/useFromState';
+import OptionsButton from '../components/OptionsButton';
 import ManualAddTitle from '../components/ManualAddTitle';
 import { parseJSON } from '../utils';
 
@@ -326,7 +327,12 @@ export default function Search() {
             </p>
             <div className="space-y-0.5">
               {results.map((t) => (
-                <SearchResult key={t.id} t={t} />
+                <div key={t.id} className="relative">
+                  <SearchResult t={t} />
+                  <div className="absolute top-3 right-2">
+                    <OptionsButton titleId={t.id} name={t.title} />
+                  </div>
+                </div>
               ))}
             </div>
           </>

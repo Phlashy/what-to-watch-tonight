@@ -6,6 +6,7 @@ import { parseJSON } from '../utils';
 import { useFromState } from '../lib/useFromState';
 import { myProviders } from '../lib/providers';
 import ShortlistButton from './ShortlistButton';
+import OptionsButton from './OptionsButton';
 import CertificateBadge from './CertificateBadge';
 import ProviderIcons from './ProviderIcons';
 
@@ -138,12 +139,16 @@ export default function WatchCard({
     <div ref={setNodeRef} style={style} className="relative group">
       {card}
       {/* Star — top of the right gutter (the card has pr-12 to leave room). */}
-      <div className="absolute top-2 right-2 z-30">
+      <div className="absolute top-1 right-2 z-30">
         <ShortlistButton
           shortlistedBy={shortlistedBy}
           onToggle={(person) => onShortlistToggle(item.id, person)}
           currentPerson={currentPerson}
         />
+      </div>
+      {/* Tonight's Options — middle of the gutter. */}
+      <div className="absolute top-1/2 -translate-y-1/2 right-2 z-20">
+        <OptionsButton titleId={item.id} name={item.title} />
       </div>
       {/* Hide — explicit button (replaces swipe-to-hide). */}
       <button
@@ -154,7 +159,7 @@ export default function WatchCard({
         }}
         aria-label={`Hide ${item.title} for now`}
         title="Hide for now"
-        className="absolute bottom-2 right-2 z-30 w-8 h-8 flex items-center justify-center rounded-full text-slate-500 hover:text-red-400 transition-colors"
+        className="absolute bottom-1 right-2 z-20 w-8 h-8 flex items-center justify-center rounded-full text-slate-500 hover:text-red-400 transition-colors"
       >
         <svg
           className="w-4 h-4"

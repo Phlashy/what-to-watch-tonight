@@ -1,3 +1,4 @@
+import { OptionsIcon } from './OptionsButton';
 import { NavLink } from 'react-router-dom';
 import { usePerson } from '../context/PersonContext';
 import { useFamily } from '../context/FamilyContext';
@@ -27,19 +28,7 @@ const tabs = [
     to: '/options',
     label: 'Options',
     icon: (active) => (
-      <svg
-        className={`w-6 h-6 ${active ? 'text-amber-400' : 'text-slate-400'}`}
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={1.8}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8l-.5 10a2 2 0 002 2h11a2 2 0 002-2L19 8M9 12h6"
-        />
-      </svg>
+      <OptionsIcon className={`w-6 h-6 ${active ? 'text-amber-400' : 'text-slate-400'}`} />
     ),
   },
   {

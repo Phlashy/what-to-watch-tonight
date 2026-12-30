@@ -29,7 +29,14 @@ function PosterPlaceholder({ title }) {
   );
 }
 
-export default function TitleCard({ item, showStreaming = true, showWatched = true, addedBy }) {
+/** `gutter` leaves room at the right edge for buttons laid over the card. */
+export default function TitleCard({
+  item,
+  showStreaming = true,
+  showWatched = true,
+  addedBy,
+  gutter = false,
+}) {
   const genres = parseJSON(item.genre);
   const fromState = useFromState();
 
@@ -41,7 +48,9 @@ export default function TitleCard({ item, showStreaming = true, showWatched = tr
 
   return (
     <Link to={`/title/${item.title_id || item.id}`} state={fromState} className="block">
-      <div className="flex gap-3 bg-slate-800 rounded-xl p-3 hover:bg-slate-750 active:bg-slate-700 transition-colors">
+      <div
+        className={`flex gap-3 bg-slate-800 rounded-xl p-3 hover:bg-slate-750 active:bg-slate-700 transition-colors ${gutter ? 'pr-12' : ''}`}
+      >
         {/* Poster */}
         <div className="flex-shrink-0">
           {item.poster_url ? (
