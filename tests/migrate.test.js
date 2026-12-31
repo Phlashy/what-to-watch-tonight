@@ -27,10 +27,13 @@ describe('migration runner', () => {
       '007_content_rating',
       '008_showtimes',
       '009_option_boards',
+      '010_ratings_attempts',
     ]);
     assert.ok(hasColumn(db, 'lists', 'icon'));
     assert.ok(hasColumn(db, 'titles', 'rt_score'));
     assert.ok(hasColumn(db, 'titles', 'content_rating'));
+    assert.ok(hasColumn(db, 'titles', 'ratings_attempts'));
+    assert.ok(hasColumn(db, 'titles', 'ratings_attempted_at'));
     assert.ok(hasIndex(db, 'idx_titles_tmdb_id_unique'));
     assert.ok(hasTable(db, 'titles'));
     assert.ok(hasTable(db, 'collection'));
@@ -53,6 +56,8 @@ describe('migration runner', () => {
   it('rollbackLast reverses migrations newest-first, and migrate re-applies them', () => {
     const db = new Database(':memory:');
     migrate(db);
+    assert.equal(rollbackLast(db), '010_ratings_attempts');
+    assert.ok(!hasColumn(db, 'titles', 'ratings_attempts'), 'titles.ratings_attempts dropped');
     assert.equal(rollbackLast(db), '009_option_boards');
     assert.ok(!hasTable(db, 'option_boards'), 'option_boards dropped');
     assert.equal(rollbackLast(db), '008_showtimes');
@@ -81,6 +86,7 @@ describe('migration runner', () => {
         '007_content_rating',
         '008_showtimes',
         '009_option_boards',
+        '010_ratings_attempts',
       ],
       're-applies'
     );

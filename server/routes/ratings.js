@@ -19,7 +19,8 @@ const updateRatings = (db) =>
   db.prepare(`
     UPDATE titles SET
       imdb_id = ?, rt_score = ?, imdb_rating = ?, metacritic_score = ?,
-      content_rating = ?, ratings_updated_at = CURRENT_TIMESTAMP
+      content_rating = ?, ratings_updated_at = CURRENT_TIMESTAMP,
+      ratings_attempts = 0, ratings_attempted_at = NULL
     WHERE id = ?
   `);
 
@@ -62,6 +63,9 @@ router.post('/refresh/:titleId', async (req, res, next) => {
         .status(404)
         .json({ error: `OMDb has no entry for ${imdbId}. Double-check the IMDb ID.` });
     }
+
+    // Asking by hand clears any "we gave up on this one" count from the nightly
+    // job (migration 010), so a corrected match is picked up again automatically.
 
     updateRatings(db).run(
       imdbId,

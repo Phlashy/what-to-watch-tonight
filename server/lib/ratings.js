@@ -85,4 +85,75 @@ async function fetchOmdbRatings(imdbId, apiKey) {
   };
 }
 
-module.exports = { parseImdbId, getImdbIdFromTmdb, fetchOmdbRatings, parseContentRating };
+/**
+ * Which titles the nightly ratings job should try, and the bookkeeping that stops
+ * it retrying a hopeless lookup forever (migration 010).
+ *
+ * Before this, the job selected on `ratings_updated_at IS NULL` alone and only
+ * ever set that column on success — so a title OMDb had no answer for came back
+ * every night indefinitely. Thirteen of them were still being retried daily ten
+ * months on, and their noise hid every real failure in the log.
+ */
+const MAX_RATING_ATTEMPTS = 3;
+
+/** Titles with a TMDB match, still unrated, that we haven't given up on. */
+function titlesNeedingRatings(db, maxAttempts = MAX_RATING_ATTEMPTS) {
+  return db
+    .prepare(
+      `SELECT * FROM titles
+         WHERE tmdb_id IS NOT NULL
+           AND ratings_updated_at IS NULL
+           AND COALESCE(ratings_attempts, 0) < ?
+       ORDER BY title ASC`
+    )
+    .all(maxAttempts);
+}
+
+/** Count one failed lookup against a title. */
+function recordRatingsFailure(db, titleId) {
+  db.prepare(
+    `UPDATE titles SET
+       ratings_attempts = COALESCE(ratings_attempts, 0) + 1,
+       ratings_attempted_at = CURRENT_TIMESTAMP
+     WHERE id = ?`
+  ).run(titleId);
+}
+
+/** Put a title back in scope — on success, or when its TMDB match is corrected. */
+function clearRatingsFailures(db, titleId) {
+  return db
+    .prepare('UPDATE titles SET ratings_attempts = 0, ratings_attempted_at = NULL WHERE id = ?')
+    .run(titleId).changes;
+}
+
+/** Same, for every given-up title at once (the --retry-failed flag). */
+function clearAllRatingsFailures(db) {
+  return db
+    .prepare(
+      'UPDATE titles SET ratings_attempts = 0, ratings_attempted_at = NULL WHERE ratings_attempts > 0'
+    )
+    .run().changes;
+}
+
+/** How many we've set aside — so a run can say so instead of silently doing nothing. */
+function countGivenUp(db, maxAttempts = MAX_RATING_ATTEMPTS) {
+  return db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM titles
+         WHERE ratings_updated_at IS NULL AND COALESCE(ratings_attempts, 0) >= ?`
+    )
+    .get(maxAttempts).n;
+}
+
+module.exports = {
+  parseImdbId,
+  getImdbIdFromTmdb,
+  fetchOmdbRatings,
+  parseContentRating,
+  MAX_RATING_ATTEMPTS,
+  titlesNeedingRatings,
+  recordRatingsFailure,
+  clearRatingsFailures,
+  clearAllRatingsFailures,
+  countGivenUp,
+};

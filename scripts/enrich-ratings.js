@@ -13,15 +13,29 @@
  * Requires OMDB_API_KEY (free, instant at https://www.omdbapi.com/apikey.aspx)
  * and the existing TMDB_API_KEY in .env.
  *
+ * A title OMDb can't answer for is not retried forever: after MAX_RATING_ATTEMPTS
+ * failures it is left alone (see migration 010). Fix the TMDB match, or wait for
+ * OMDb to catch up on a very new title, then re-run with --retry-failed.
+ *
  * Run: npm run enrich:ratings
- *      npm run enrich:ratings -- --certs-only   (back-fill certificates only)
+ *      npm run enrich:ratings -- --certs-only     (back-fill certificates only)
+ *      npm run enrich:ratings -- --retry-failed   (give up-on titles another go)
  */
 require('dotenv').config({ path: require('path').join(__dirname, '../.env'), override: true });
 
 const Database = require('better-sqlite3');
 const path = require('path');
 const os = require('os');
-const { getImdbIdFromTmdb, fetchOmdbRatings } = require('../server/lib/ratings');
+const {
+  getImdbIdFromTmdb,
+  fetchOmdbRatings,
+  MAX_RATING_ATTEMPTS,
+  titlesNeedingRatings,
+  recordRatingsFailure,
+  clearRatingsFailures,
+  clearAllRatingsFailures,
+  countGivenUp,
+} = require('../server/lib/ratings');
 
 function expandPath(p) {
   return p.replace(/^~/, os.homedir());
@@ -57,16 +71,24 @@ const updateRatings = db.prepare(`
   WHERE id = ?
 `);
 
+/** Say so on the run that uses up a title's last attempt, so the log explains itself. */
+function attemptNote(row) {
+  const used = (row.ratings_attempts || 0) + 1;
+  return used >= MAX_RATING_ATTEMPTS ? ` — ${used} failed attempts, giving up on this one` : '';
+}
+
 async function enrichTitle(row) {
   const imdbId = row.imdb_id || (await getImdbIdFromTmdb(row.tmdb_id, row.type, TMDB_API_KEY));
   if (!imdbId) {
-    console.log(`  ✗ No IMDb id: "${row.title}"`);
+    recordRatingsFailure(db, row.id);
+    console.log(`  ✗ No IMDb id: "${row.title}"${attemptNote(row)}`);
     return false;
   }
 
   const ratings = await fetchOmdbRatings(imdbId, OMDB_API_KEY);
   if (!ratings) {
-    console.log(`  ✗ OMDb had nothing for "${row.title}" (${imdbId})`);
+    recordRatingsFailure(db, row.id);
+    console.log(`  ✗ OMDb had nothing for "${row.title}" (${imdbId})${attemptNote(row)}`);
     return false;
   }
 
@@ -78,6 +100,7 @@ async function enrichTitle(row) {
     ratings.contentRating,
     row.id
   );
+  clearRatingsFailures(db, row.id);
   const parts = [
     ratings.contentRating,
     ratings.rt != null ? `🍅${ratings.rt}%` : null,
@@ -101,17 +124,22 @@ async function main() {
   // it once and accepting the misses over fighting the daily quota.
   const certsOnly = process.argv.includes('--certs-only');
 
+  // --retry-failed: wipe the failure counters first, so titles we'd given up on
+  // are in scope again. For after a bad TMDB match is corrected, or once OMDb has
+  // caught up with a title that was too new to have data.
+  const retryFailed = process.argv.includes('--retry-failed');
+  if (retryFailed) {
+    const cleared = clearAllRatingsFailures(db);
+    console.log(`\n--retry-failed: cleared the failure count on ${cleared} title(s).`);
+  }
+
   const titles = certsOnly
     ? db
         .prepare(
           'SELECT * FROM titles WHERE imdb_id IS NOT NULL AND content_rating IS NULL ORDER BY title ASC'
         )
         .all()
-    : db
-        .prepare(
-          'SELECT * FROM titles WHERE tmdb_id IS NOT NULL AND ratings_updated_at IS NULL ORDER BY title ASC'
-        )
-        .all();
+    : titlesNeedingRatings(db);
 
   console.log(
     `\nFetching ${certsOnly ? 'age certificates' : 'ratings'} for ${titles.length} titles via OMDb...\n`
@@ -127,7 +155,8 @@ async function main() {
       if (ok) success++;
       else fail++;
     } catch (e) {
-      console.log(`  ✗ Error for "${t.title}": ${e.message}`);
+      recordRatingsFailure(db, t.id);
+      console.log(`  ✗ Error for "${t.title}": ${e.message}${attemptNote(t)}`);
       fail++;
     }
     await sleep(120); // gentle; OMDb free tier is 1,000/day
@@ -135,6 +164,16 @@ async function main() {
 
   console.log(`\n─────────────────────────────`);
   console.log(`Done: ${success} with ratings, ${fail} skipped`);
+
+  if (!certsOnly) {
+    const givenUp = countGivenUp(db);
+    if (givenUp) {
+      console.log(
+        `(${givenUp} title(s) set aside after ${MAX_RATING_ATTEMPTS} failed attempts — ` +
+          `re-run with --retry-failed once their TMDB match is fixed.)`
+      );
+    }
+  }
   db.close();
 }
 
