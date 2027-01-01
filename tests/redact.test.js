@@ -16,7 +16,9 @@ describe('redactUrl', () => {
   });
 
   it('hides a TMDB key', () => {
-    const out = redactUrl('https://api.themoviedb.org/3/movie/112693/external_ids?api_key=deadbeef');
+    const out = redactUrl(
+      'https://api.themoviedb.org/3/movie/112693/external_ids?api_key=deadbeef'
+    );
     assert.ok(!out.includes('deadbeef'));
     assert.ok(out.includes('api_key=REDACTED'));
     assert.ok(out.includes('/movie/112693/external_ids'), 'the path still identifies the call');

@@ -33,8 +33,9 @@ const { mergeGroup } = require('../server/lib/merge-titles');
 const DRY_RUN = process.argv.includes('--dry-run');
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-const DB_PATH = (process.env.DB_PATH || path.join(os.homedir(), 'movie-night-data', 'movies.db'))
-  .replace(/^~/, os.homedir());
+const DB_PATH = (
+  process.env.DB_PATH || path.join(os.homedir(), 'movie-night-data', 'movies.db')
+).replace(/^~/, os.homedir());
 
 if (!TMDB_API_KEY) {
   console.error('TMDB_API_KEY not set in .env');
@@ -46,16 +47,70 @@ if (!TMDB_API_KEY) {
  * script touching a database that has moved on. `to` is the verified correction.
  */
 const CORRECTIONS = [
-  { id: 84, was: { title: 'Ladybird', tmdb_id: 1511237 }, to: { title: 'Lady Bird', type: 'movie', tmdb_id: 391713 }, why: 'obscure 2022 "Ladybird" → Greta Gerwig, 2017' },
-  { id: 195, was: { title: 'Can I Get a Witness', tmdb_id: 362496 }, to: { title: 'Can I Get a Witness?', type: 'movie', tmdb_id: 1042687 }, why: 'untraceable 2002 entry → Ann Marie Fleming, 2024' },
-  { id: 257, was: { title: 'Dune II', tmdb_id: 1492509 }, to: { title: 'Dune: Part Two', type: 'movie', tmdb_id: 693134 }, why: 'a French bullfighting documentary → the actual film' },
-  { id: 281, was: { title: 'Mamma Mia', tmdb_id: 1402539 }, to: { title: 'Mamma Mia!', type: 'movie', tmdb_id: 11631 }, why: 'obscure 2010 entry → the 2008 musical' },
-  { id: 335, was: { title: 'Land Before Time 2', tmdb_id: 596770 }, to: { title: 'The Land Before Time II: The Great Valley Adventure', type: 'movie', tmdb_id: 15997 }, why: '2006 compilation → the 1994 sequel' },
-  { id: 446, was: { title: 'The Good Mothers', tmdb_id: 718750 }, to: { title: 'The Good Mothers', type: 'show', tmdb_id: 119064 }, why: 'it is a 2023 series, not a film' },
-  { id: 452, was: { title: 'Kin', tmdb_id: 112693 }, to: { title: 'Kin', type: 'show', tmdb_id: 112693 }, why: 'right id, wrong media type — the 2021 series' },
-  { id: 508, was: { title: 'Nickel Boys', tmdb_id: 1028196 }, to: { title: 'Nickel Boys', type: 'movie', tmdb_id: 1028196 }, why: 'right id, wrong media type — it is a film' },
-  { id: 510, was: { title: 'A Real Pain', tmdb_id: 1013850 }, to: { title: 'A Real Pain', type: 'movie', tmdb_id: 1013850 }, why: 'right id, wrong media type — it is a film' },
-  { id: 519, was: { title: 'Victoria', tmdb_id: 1000270 }, to: { title: 'Victoria', type: 'movie', tmdb_id: 320007 }, why: '2022 Polish drama → Schipper, 2015' },
+  {
+    id: 84,
+    was: { title: 'Ladybird', tmdb_id: 1511237 },
+    to: { title: 'Lady Bird', type: 'movie', tmdb_id: 391713 },
+    why: 'obscure 2022 "Ladybird" → Greta Gerwig, 2017',
+  },
+  {
+    id: 195,
+    was: { title: 'Can I Get a Witness', tmdb_id: 362496 },
+    to: { title: 'Can I Get a Witness?', type: 'movie', tmdb_id: 1042687 },
+    why: 'untraceable 2002 entry → Ann Marie Fleming, 2024',
+  },
+  {
+    id: 257,
+    was: { title: 'Dune II', tmdb_id: 1492509 },
+    to: { title: 'Dune: Part Two', type: 'movie', tmdb_id: 693134 },
+    why: 'a French bullfighting documentary → the actual film',
+  },
+  {
+    id: 281,
+    was: { title: 'Mamma Mia', tmdb_id: 1402539 },
+    to: { title: 'Mamma Mia!', type: 'movie', tmdb_id: 11631 },
+    why: 'obscure 2010 entry → the 2008 musical',
+  },
+  {
+    id: 335,
+    was: { title: 'Land Before Time 2', tmdb_id: 596770 },
+    to: {
+      title: 'The Land Before Time II: The Great Valley Adventure',
+      type: 'movie',
+      tmdb_id: 15997,
+    },
+    why: '2006 compilation → the 1994 sequel',
+  },
+  {
+    id: 446,
+    was: { title: 'The Good Mothers', tmdb_id: 718750 },
+    to: { title: 'The Good Mothers', type: 'show', tmdb_id: 119064 },
+    why: 'it is a 2023 series, not a film',
+  },
+  {
+    id: 452,
+    was: { title: 'Kin', tmdb_id: 112693 },
+    to: { title: 'Kin', type: 'show', tmdb_id: 112693 },
+    why: 'right id, wrong media type — the 2021 series',
+  },
+  {
+    id: 508,
+    was: { title: 'Nickel Boys', tmdb_id: 1028196 },
+    to: { title: 'Nickel Boys', type: 'movie', tmdb_id: 1028196 },
+    why: 'right id, wrong media type — it is a film',
+  },
+  {
+    id: 510,
+    was: { title: 'A Real Pain', tmdb_id: 1013850 },
+    to: { title: 'A Real Pain', type: 'movie', tmdb_id: 1013850 },
+    why: 'right id, wrong media type — it is a film',
+  },
+  {
+    id: 519,
+    was: { title: 'Victoria', tmdb_id: 1000270 },
+    to: { title: 'Victoria', type: 'movie', tmdb_id: 320007 },
+    why: '2022 Polish drama → Schipper, 2015',
+  },
 ];
 
 /**
@@ -144,7 +199,9 @@ async function main() {
       .prepare('SELECT id, title FROM titles WHERE tmdb_id = ? AND id != ?')
       .get(c.to.tmdb_id, c.id);
     if (clash) {
-      console.log(`  – #${c.id} "${row.title}" → tmdb ${c.to.tmdb_id} already on #${clash.id} "${clash.title}" — skipped`);
+      console.log(
+        `  – #${c.id} "${row.title}" → tmdb ${c.to.tmdb_id} already on #${clash.id} "${clash.title}" — skipped`
+      );
       skipped++;
       continue;
     }
@@ -152,8 +209,17 @@ async function main() {
     const meta = await refreshMetadata(row, c);
     if (!DRY_RUN) {
       applyFix.run(
-        c.to.title, c.to.type, c.to.tmdb_id, meta.year, meta.director, meta.cast, meta.genre,
-        meta.runtime_minutes, meta.poster_url, meta.synopsis, c.id
+        c.to.title,
+        c.to.type,
+        c.to.tmdb_id,
+        meta.year,
+        meta.director,
+        meta.cast,
+        meta.genre,
+        meta.runtime_minutes,
+        meta.poster_url,
+        meta.synopsis,
+        c.id
       );
     }
     console.log(`  ✓ #${c.id} "${c.was.title}" → "${c.to.title}" (${meta.year}) — ${c.why}`);
@@ -171,7 +237,9 @@ async function main() {
     const viewings = db
       .prepare('SELECT COUNT(*) AS n FROM viewings WHERE title_id IN (?, ?)')
       .get(m.canonicalId, m.duplicateId).n;
-    console.log(`  ✓ merging #${dup.id} "${dup.title}" into #${canon.id} "${canon.title}" — ${viewings} viewing(s) kept`);
+    console.log(
+      `  ✓ merging #${dup.id} "${dup.title}" into #${canon.id} "${canon.title}" — ${viewings} viewing(s) kept`
+    );
     if (!DRY_RUN) {
       db.transaction(() => mergeGroup(db, [m.canonicalId, m.duplicateId], m.canonicalId))();
     }
