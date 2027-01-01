@@ -58,8 +58,19 @@ const CORRECTIONS = [
   { id: 519, was: { title: 'Victoria', tmdb_id: 1000270 }, to: { title: 'Victoria', type: 'movie', tmdb_id: 320007 }, why: '2022 Polish drama → Schipper, 2015' },
 ];
 
-/** "Infinity Wars" (#358) duplicates the correctly matched "Infinity War" (#185). */
-const MERGE = { duplicateId: 358, canonicalId: 185 };
+/**
+ * Duplicates: a bad match that is a second row for a film already in the library,
+ * so the fix is to merge rather than re-point. The canonical id is the correctly
+ * matched row; mergeGroup moves the duplicate's viewings onto it.
+ *
+ * #195 was found by this script's own collision guard — its correction collided
+ * with #823, which was already matched and rated. Both rows carried a real
+ * viewing (VIFF on 27 Sep 2024, then at home on 16 Oct 2025), so both are kept.
+ */
+const MERGES = [
+  { duplicateId: 358, canonicalId: 185, why: '"Infinity Wars" → "Infinity War"' },
+  { duplicateId: 195, canonicalId: 823, why: '"Can I Get a Witness" → "Can I Get a Witness?"' },
+];
 
 const db = new Database(DB_PATH);
 
@@ -140,15 +151,21 @@ async function main() {
     fixed++;
   }
 
-  const dup = db.prepare('SELECT * FROM titles WHERE id = ?').get(MERGE.duplicateId);
-  const canon = db.prepare('SELECT * FROM titles WHERE id = ?').get(MERGE.canonicalId);
-  if (dup && canon) {
-    console.log(`\n  ✓ merging #${dup.id} "${dup.title}" into #${canon.id} "${canon.title}" (viewings are kept)`);
-    if (!DRY_RUN) {
-      db.transaction(() => mergeGroup(db, [MERGE.canonicalId, MERGE.duplicateId], MERGE.canonicalId))();
+  console.log('');
+  for (const m of MERGES) {
+    const dup = db.prepare('SELECT * FROM titles WHERE id = ?').get(m.duplicateId);
+    const canon = db.prepare('SELECT * FROM titles WHERE id = ?').get(m.canonicalId);
+    if (!dup || !canon) {
+      console.log(`  – merge skipped, already done: ${m.why}`);
+      continue;
     }
-  } else {
-    console.log(`\n  – merge skipped: #${MERGE.duplicateId} or #${MERGE.canonicalId} is gone (already merged?)`);
+    const viewings = db
+      .prepare('SELECT COUNT(*) AS n FROM viewings WHERE title_id IN (?, ?)')
+      .get(m.canonicalId, m.duplicateId).n;
+    console.log(`  ✓ merging #${dup.id} "${dup.title}" into #${canon.id} "${canon.title}" — ${viewings} viewing(s) kept`);
+    if (!DRY_RUN) {
+      db.transaction(() => mergeGroup(db, [m.canonicalId, m.duplicateId], m.canonicalId))();
+    }
   }
 
   console.log(`\n─────────────────────────────`);
