@@ -123,6 +123,15 @@ async function main() {
       skipped++;
       continue;
     }
+    // Already corrected? Say so and move on. Checking the target state first
+    // matters for the type-only fixes, where `title` and `tmdb_id` are the same
+    // before and after — without this, a second run would match `was` again and
+    // re-apply, wiping the ratings the fix had just earned.
+    if (row.title === c.to.title && row.type === c.to.type && row.tmdb_id === c.to.tmdb_id) {
+      console.log(`  – #${c.id} "${row.title}" already corrected — skipped`);
+      skipped++;
+      continue;
+    }
     if (row.title !== c.was.title || row.tmdb_id !== c.was.tmdb_id) {
       console.log(
         `  – #${c.id} "${row.title}" (tmdb ${row.tmdb_id}) is not what this fix expects — skipped`
