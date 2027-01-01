@@ -7,6 +7,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 
 const Database = require('better-sqlite3');
+const { redactUrl } = require('../server/lib/redact');
 const path = require('path');
 const os = require('os');
 
@@ -33,7 +34,8 @@ function sleep(ms) {
 
 async function tmdbFetch(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`TMDB ${res.status}: ${url}`);
+  // redactUrl: this message lands in enrich-tmdb's log, and the key is in the URL.
+  if (!res.ok) throw new Error(`TMDB ${res.status}: ${redactUrl(url)}`);
   return res.json();
 }
 

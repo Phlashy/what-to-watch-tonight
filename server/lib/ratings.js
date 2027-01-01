@@ -6,13 +6,16 @@
  * Rotten Tomatoes has no public API, so scores come from OMDb (omdbapi.com), keyed
  * by IMDb id. The IMDb id itself comes from TMDB's /external_ids (movies and shows).
  */
+const { redactUrl } = require('./redact');
+
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const OMDB_BASE = 'https://www.omdbapi.com/';
 
 // 10s ceiling so a hung upstream can't hang our request.
 async function fetchJSON(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error(`${res.status}: ${url}`);
+  // redactUrl, because the key rides in the query string and this message is logged.
+  if (!res.ok) throw new Error(`${res.status}: ${redactUrl(url)}`);
   return res.json();
 }
 
